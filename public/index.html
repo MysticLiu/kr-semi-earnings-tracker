@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KR Semi Export → Memory Earnings Live Nowcaster (Samsung DS & SK Hynix)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #182242;
+      --border: #26335d;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --primary: #4f8cff;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      padding: 20px 24px 48px;
+    }
+    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #131c38 0%, #0f162c 100%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+    }
+    .title-wrap h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; background: rgba(79,140,255,0.16); color: #8ab4ff; border: 1px solid rgba(79,140,255,0.35);
+    }
+    .badge.green { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .badge.amber { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+    .subtitle { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+    }
+    button:hover { border-color: var(--primary); background: #1f2d56; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.primary:hover { background: #3b78f5; }
+    button.active-scen { background: rgba(34,211,238,0.18); border-color: var(--cyan); color: var(--cyan); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    .months-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    @media (max-width: 1024px) { .grid-2, .grid-3, .months-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 14.5px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-box { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-meta { font-size: 12px; margin-top: 4px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+    .pos { color: #34d399; font-weight: 600; }
+    .neg { color: #fb7185; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .month-card {
+      background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    }
+    .month-card.official { border-left: 3px solid var(--green); }
+    .month-card.projected { border-left: 3px solid var(--amber); }
+
+    .progress-bar { width: 100%; height: 8px; background: #0b1020; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width 0.3s; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { color: var(--muted); font-weight: 600; font-size: 11.2px; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .sliders-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1100px) { .sliders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .slider-item { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .slider-item label { display: flex; justify-content: space-between; font-size: 11.8px; color: var(--muted); margin-bottom: 6px; }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    canvas { width: 100%; height: 290px; display: block; }
+    .schedule-list, .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 295px; overflow-y: auto; }
+    .sched-item, .feed-item {
+      padding: 9px 11px; border-radius: 8px; background: rgba(255,255,255,0.025); border: 1px solid var(--border); font-size: 12px;
+    }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(5,8,18,0.75); z-index: 50; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 440px; max-width: 94vw; }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .form-row input {
+      width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: #0b1020; color: var(--text); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP COMMAND BAR -->
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1>
+          South Korea Semiconductor Export → Memory Earnings Nowcaster
+          <span id="targetQuarterBadge" class="badge">Target: 2026Q4</span>
+          <span id="syncStatusBadge" class="badge green">Live Connected</span>
+        </h1>
+        <div class="subtitle" id="metaSubtitle">
+          Calibrated on MOTIR / Korea Customs Service exports vs. SK Hynix & Samsung DS earnings (N=15 quarters) • Spot USD/KRW: --
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btnSyncNow" onclick="triggerLiveSync()">⟳ Sync MOTIR / KCS Live</button>
+        <button onclick="openModal('modalDrop')">+ Log Monthly Drop</button>
+        <button onclick="openModal('modalEarnings')">✓ Close Quarter & Roll Forward</button>
+      </div>
+    </div>
+
+    <!-- ROW 1: INTRA-QUARTER NOWCAST + RELEASE COUNTDOWN -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Intra-Quarter MOTIR Semiconductor Export Nowcast (<span id="ncQuarterLbl">2026Q4</span>)</div>
+            <div class="card-sub">Combines locked official MOTIR monthly drops with KCS 10d/20d run-rates & historical MoM seasonality</div>
+          </div>
+          <div style="display:flex; gap:6px;" id="scenarioBtns">
+            <button onclick="setScenario('conservative')" id="scen-conservative">Conservative</button>
+            <button onclick="setScenario('base')" id="scen-base" class="active-scen">Base Seasonality</button>
+            <button onclick="setScenario('bull')" id="scen-bull">Bull Ramp</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;">
+          <div>
+            <span style="font-size:28px; font-weight:800;" class="mono" id="ncSelectedUsd">$--B</span>
+            <span class="pos mono" style="margin-left:8px;" id="ncQoqGrowth">+--% QoQ</span>
+            <span style="color:var(--muted); margin-left:8px; font-size:12px;" class="mono" id="ncKrwEquiv">(KRW --T FX-equiv)</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted);" id="ncLockedSummary">Locked: -- / 3 months</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="ncProgressFill" style="width:67%"></div></div>
+
+        <div class="months-grid" id="monthsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">MOTIR & Korea Customs Drop Schedule</div>
+            <div class="card-sub">Auto-polled every 30m • All release dates anchored to KST</div>
+          </div>
+        </div>
+        <div class="schedule-list" id="scheduleList"></div>
+      </div>
+    </div>
+
+    <!-- ROW 2: NEXT-QUARTER PREDICTIONS FOR SK HYNIX & SAMSUNG DS -->
+    <div class="grid-2">
+      <!-- SK HYNIX -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="skhTitle">SK Hynix (000660.KS) — Next Quarter Forecast</div>
+            <div class="card-sub">Pure-Play Memory Benchmark • Full R² = 0.998 | Pre-2026 Normal R² = 0.979 | 100% QoQ Dir. Acc. (FX MAPE 2.9%)</div>
+          </div>
+          <span class="badge green">Reliability: Grade A</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-label">Predicted Revenue (KRW Trillion)</div>
+            <div class="kpi-val mono" id="skhRevVal">--</div>
+            <div class="kpi-meta">
+              <span class="pos" id="skhRevQoq">--</span>
+              <span id="skhRevPi">90% PI: [--]</span>
+            </div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Predicted Operating Profit (KRW T)</div>
+            <div class="kpi-val mono" id="skhOpVal" style="color:#22d3ee;">--</div>
+            <div class="kpi-meta">
+              <span class="pos" id="skhOpQoq">--</span>
+              <span id="skhOpm">OPM: --%</span>
+            </div>
+          </div>
+        </div>
+        <table id="skhModelTable"></table>
+      </div>
+
+      <!-- SAMSUNG DS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="secTitle">Samsung Electronics DS (005930.KS) — Next Quarter Forecast</div>
+            <div class="card-sub">Memory + Foundry/System LSI • Rev Pre-2026 R² = 0.957 (100% Dir) | OP Pre-2026 R² = 0.819 (Wedge-Adjusted)</div>
+          </div>
+          <span class="badge amber">Reliability: Grade A- / B+</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-label">Predicted DS Revenue (KRW Trillion)</div>
+            <div class="kpi-val mono" id="secRevVal">--</div>
+            <div class="kpi-meta">
+              <span class="pos" id="secRevQoq">--</span>
+              <span id="secRevPi">90% PI: [--]</span>
+            </div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Predicted DS Operating Profit (KRW T)</div>
+            <div class="kpi-val mono" id="secOpVal" style="color:#a78bfa;">--</div>
+            <div class="kpi-meta">
+              <span class="pos" id="secOpQoq">--</span>
+              <span id="secOpm">OPM: --%</span>
+            </div>
+          </div>
+        </div>
+        <table id="secModelTable"></table>
+      </div>
+    </div>
+
+    <!-- ROW 3: RESEARCH WEDGE & FX CALIBRATION -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <div class="card-title">Structural Wedge & Macro Calibration Controls (From Research Findings)</div>
+          <div class="card-sub">Adjusts for non-customs wedges: USD/KRW translation, Samsung Foundry/LSI losses, one-off bonus/inventory provisions, & SK Hynix HBM unit-price mix</div>
+        </div>
+        <button onclick="saveWedges()">Save Defaults</button>
+      </div>
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <label><span>Unreported Mo. Seasonality</span><strong class="mono" id="lblDecSeas">+5.8%</strong></label>
+          <input type="range" id="rngDecSeas" min="-10" max="20" step="0.2" value="5.8" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-item">
+          <label><span>Assumed Quarter USD/KRW</span><strong class="mono" id="lblFx">1328</strong></label>
+          <input type="range" id="rngFx" min="1150" max="1550" step="1" value="1328" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-item">
+          <label><span>SK Hynix HBM Mix Boost</span><strong class="mono" id="lblSkhBoost">+2.0%</strong></label>
+          <input type="range" id="rngSkhBoost" min="-5" max="10" step="0.5" value="2.0" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-item">
+          <label><span>Samsung Foundry/LSI Drag</span><strong class="mono" id="lblSecDrag">-1.5T</strong></label>
+          <input type="range" id="rngSecDrag" min="-8" max="4" step="0.2" value="-1.5" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-item">
+          <label><span>Samsung One-Off Provision</span><strong class="mono" id="lblSecOneOff">0.0T</strong></label>
+          <input type="range" id="rngSecOneOff" min="-6" max="6" step="0.2" value="0.0" oninput="onSliderChange()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 4: VISUALIZATIONS -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Quarterly Earnings Trajectory + Next-Quarter Forecast Band</div>
+            <div class="card-sub">Historical actuals (2023Q1–2026Q3) vs. OLS backtest & predicted next quarter (KRW Trillions)</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="tabOp" class="active-scen" onclick="setChartMetric('op')">Operating Profit</button>
+            <button id="tabRev" onclick="setChartMetric('rev')">Revenue</button>
+          </div>
+        </div>
+        <canvas id="timelineCanvas"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Econometric Regression Fit: KR Semi Exports ($B) → Corporate Earnings</div>
+            <div class="card-sub">Each dot = 1 historical quarter; dashed lines = OLS regression slopes; ★ = Next-quarter forecast</div>
+          </div>
+        </div>
+        <canvas id="scatterCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- ROW 5: HISTORICAL BACKTEST TABLE + LIVE WIRE -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Historical Quarterly Backtest Ledger & Wedge Notes</div>
+            <div class="card-sub">Actual corporate prints vs. OLS export-implied fitted values (KRW Trillions)</div>
+          </div>
+        </div>
+        <div style="max-height:310px; overflow-y:auto;">
+          <table id="histTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Live Scraped MOTIR & KCS Trade Wire</div>
+            <div class="card-sub">Latest official press releases & 10d/20d customs headlines</div>
+          </div>
+        </div>
+        <div class="feed-list" id="feedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG MONTHLY DROP -->
+  <div class="modal-backdrop" id="modalDrop">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Log Official Monthly MOTIR Semiconductor Export Drop</h3>
+      <div class="form-row"><label>Year-Month (YYYY-MM)</label><input id="inpYm" placeholder="2026-12" value="2026-12" /></div>
+      <div class="form-row"><label>Semiconductor Exports (USD Billions)</label><input id="inpSemiB" type="number" step="0.01" placeholder="66.80" /></div>
+      <div class="form-row"><label>Total National Exports (USD Billions, optional)</label><input id="inpTotB" type="number" step="0.01" placeholder="126.50" /></div>
+      <div class="form-row"><label>Semiconductor YoY Growth % (optional)</label><input id="inpYoy" type="number" step="0.1" placeholder="270.0" /></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button onclick="closeModals()">Cancel</button>
+        <button class="primary" onclick="submitMonthlyDrop()">Save & Recompute Forecast</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOSE QUARTER & ROLL FORWARD -->
+  <div class="modal-backdrop" id="modalEarnings">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;">Record Completed Quarterly Earnings & Roll Target Forward</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Appends actual reported earnings to the training set, refits all OLS/FX/Lead regressions, and advances the active forecast target to the next quarter.</p>
+      <div class="form-row"><label>Completed Quarter (YYYYQn)</label><input id="eqQuarter" value="2026Q4" /></div>
+      <div class="form-row"><label>Final Quarterly KR Semi Exports (USD B)</label><input id="eqExp" type="number" step="0.01" /></div>
+      <div class="form-row"><label>SK Hynix Actual Revenue / OP (KRW T, comma-separated)</label><input id="eqSkh" placeholder="137.1, 112.7" /></div>
+      <div class="form-row"><label>Samsung DS Actual Revenue / OP (KRW T, comma-separated)</label><input id="eqSec" placeholder="197.7, 147.8" /></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button onclick="closeModals()">Cancel</button>
+        <button class="primary" onclick="submitQuarterEarnings()">Append & Retrain Models</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentState = null;
+    let activeScenario = 'base';
+    let chartMetric = 'op';
+    let slidersInitialized = false;
+
+    async function loadState(query = '') {
+      const res = await fetch('/api/state' + query);
+      currentState = await res.json();
+      if (!slidersInitialized) {
+        document.getElementById('rngDecSeas').value = currentState.wedgesUsed.decSeasonalityMomPct ?? 6.5;
+        document.getElementById('rngFx').value = Math.round(currentState.meta.activePricingFx || currentState.meta.qtdUsdKrw || 1339);
+        document.getElementById('rngSkhBoost').value = currentState.wedgesUsed.skhHbmMixBoostPct ?? 1.5;
+        document.getElementById('rngSecDrag').value = currentState.wedgesUsed.samsungFoundryDragKrwT ?? -1.5;
+        document.getElementById('rngSecOneOff').value = currentState.wedgesUsed.samsungOneOffKrwT ?? 0.0;
+        slidersInitialized = true;
+      }
+      renderDashboard();
+    }
+
+    function buildQueryFromControls() {
+      const dec = document.getElementById('rngDecSeas').value;
+      const fx = document.getElementById('rngFx').value;
+      const skh = document.getElementById('rngSkhBoost').value;
+      const drag = document.getElementById('rngSecDrag').value;
+      const oneOff = document.getElementById('rngSecOneOff').value;
+      document.getElementById('lblDecSeas').textContent = (dec >= 0 ? '+' : '') + Number(dec).toFixed(1) + '%';
+      document.getElementById('lblFx').textContent = fx;
+      document.getElementById('lblSkhBoost').textContent = (skh >= 0 ? '+' : '') + Number(skh).toFixed(1) + '%';
+      document.getElementById('lblSecDrag').textContent = (drag >= 0 ? '+' : '') + Number(drag).toFixed(1) + 'T';
+      document.getElementById('lblSecOneOff').textContent = (oneOff >= 0 ? '+' : '') + Number(oneOff).toFixed(1) + 'T';
+      return `?exportScenario=${activeScenario}&decSeasonalityMomPct=${dec}&liveUsdKrw=${fx}&skhHbmMixBoostPct=${skh}&samsungFoundryDragKrwT=${drag}&samsungOneOffKrwT=${oneOff}`;
+    }
+
+    let debounceTimer = null;
+    function onSliderChange() {
+      const q = buildQueryFromControls();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => loadState(q), 80);
+    }
+
+    function setScenario(scen) {
+      activeScenario = scen;
+      for (const s of ['conservative', 'base', 'bull']) {
+        document.getElementById('scen-' + s).classList.toggle('active-scen', s === scen);
+      }
+      loadState(buildQueryFromControls());
+    }
+
+    function setChartMetric(m) {
+      chartMetric = m;
+      document.getElementById('tabOp').classList.toggle('active-scen', m === 'op');
+      document.getElementById('tabRev').classList.toggle('active-scen', m === 'rev');
+      drawCharts();
+    }
+
+    async function triggerLiveSync() {
+      const btn = document.getElementById('btnSyncNow');
+      btn.textContent = '⟳ Syncing MOTIR & KCS...';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/sync', { method: 'POST' });
+        const data = await res.json();
+        currentState = data.state;
+        document.getElementById('rngFx').value = Math.round(currentState.meta.liveUsdKrw);
+        document.getElementById('lblFx').textContent = Math.round(currentState.meta.liveUsdKrw);
+        renderDashboard();
+      } finally {
+        btn.textContent = '⟳ Sync MOTIR / KCS Live';
+        btn.disabled = false;
+      }
+    }
+
+    async function saveWedges() {
+      const body = {
+        decSeasonalityMomPct: Number(document.getElementById('rngDecSeas').value),
+        skhHbmMixBoostPct: Number(document.getElementById('rngSkhBoost').value),
+        samsungFoundryDragKrwT: Number(document.getElementById('rngSecDrag').value),
+        samsungOneOffKrwT: Number(document.getElementById('rngSecOneOff').value)
+      };
+      const res = await fetch('/api/wedges', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      currentState = await res.json();
+      renderDashboard();
+    }
+
+    function openModal(id) {
+      if (id === 'modalEarnings' && currentState) {
+        document.getElementById('eqQuarter').value = currentState.nowcast.targetQuarter;
+        document.getElementById('eqExp').value = currentState.nowcast.selectedExportUsdB;
+      }
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+    }
+
+    async function submitMonthlyDrop() {
+      const body = {
+        ym: document.getElementById('inpYm').value.trim(),
+        semiUsdB: Number(document.getElementById('inpSemiB').value),
+        totalUsdB: document.getElementById('inpTotB').value ? Number(document.getElementById('inpTotB').value) : null,
+        yoyPct: document.getElementById('inpYoy').value ? Number(document.getElementById('inpYoy').value) : null
+      };
+      const res = await fetch('/api/monthly-drop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (res.ok) {
+        currentState = await res.json();
+        closeModals();
+        renderDashboard();
+      }
+    }
+
+    async function submitQuarterEarnings() {
+      const [skhRev, skhOp] = document.getElementById('eqSkh').value.split(',').map(s => Number(s.trim()));
+      const [secDsRev, secDsOp] = document.getElementById('eqSec').value.split(',').map(s => Number(s.trim()));
+      const body = {
+        quarter: document.getElementById('eqQuarter').value.trim(),
+        krSemiExpUsdB: Number(document.getElementById('eqExp').value),
+        avgUsdKrw: Number(document.getElementById('rngFx').value),
+        skhRev, skhOp, secDsRev, secDsOp
+      };
+      const res = await fetch('/api/log-earnings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (res.ok) {
+        currentState = await res.json();
+        closeModals();
+        renderDashboard();
+      }
+    }
+
+    function renderModelTable(elId, revObj, opObj) {
+      const rows = [
+        ['Composite + Cost-Structure (Active)', revObj.composite.point, opObj.composite.point, `Cost-OP: ${opObj.composite.costStructureOp ?? opObj.composite.point}T`, 'Primary Forecast'],
+        ['Direct USD Customs OLS', revObj.models.olsUsd.point, opObj.models.olsUsd.point, `R²=${revObj.models.olsUsd.r2.toFixed(3)} / ${opObj.models.olsUsd.r2.toFixed(3)}`, `Dir ${revObj.models.olsUsd.dirAccPct}%`],
+        ['FX-Translated KRW OLS (DEXKOUS)', revObj.models.fxKrw.point, opObj.models.fxKrw.point, `R²=${revObj.models.fxKrw.r2.toFixed(3)} / ${opObj.models.fxKrw.r2.toFixed(3)}`, `MAPE ${revObj.models.fxKrw.mape ?? '—'}%`],
+        ['Dynamic ARDL(0,1) (Curr + Lag)', revObj.models.ardl01.point, opObj.models.ardl01.point, `R²=${revObj.models.ardl01.r2.toFixed(3)} / ${opObj.models.ardl01.r2.toFixed(3)}`, `Dir ${revObj.models.ardl01.dirAccPct}%`],
+        ['Pre-2026 Normal Regime (N=12)', '—', '—', `R²=${revObj.models.olsPre2026.r2.toFixed(3)} / ${opObj.models.olsPre2026.r2.toFixed(3)}`, `Dir ${revObj.models.olsPre2026.dirAccPct}%`]
+      ];
+      document.getElementById(elId).innerHTML = `
+        <thead><tr><th>Econometric Specification</th><th class="num">Rev (KRW T)</th><th class="num">OP (KRW T)</th><th class="num">Fit / Benchmark</th><th class="num">Accuracy</th></tr></thead>
+        <tbody>${rows.map((r, i) => `
+          <tr style="${i === 0 ? 'font-weight:700; color:#8ab4ff;' : ''}">
+            <td>${r[0]}</td>
+            <td class="num mono">${typeof r[1] === 'number' ? r[1].toFixed(2) : r[1]}</td>
+            <td class="num mono">${typeof r[2] === 'number' ? r[2].toFixed(2) : r[2]}</td>
+            <td class="num mono">${r[3]}</td>
+            <td class="num">${r[4]}</td>
+          </tr>`).join('')}
+        </tbody>`;
+    }
+
+    function renderDashboard() {
+      const s = currentState;
+      if (!s) return;
+      const nc = s.nowcast;
+      document.getElementById('targetQuarterBadge').textContent = 'Target: ' + nc.targetQuarter;
+      document.getElementById('ncQuarterLbl').textContent = nc.targetQuarter;
+      const syncTime = s.meta.lastSyncUtc ? new Date(s.meta.lastSyncUtc).toLocaleTimeString() : 'Live';
+      const cp = s.meta.latestContractPrices;
+      const cpStr = cp ? ` • MOTIR Fixed Prices (${cp.ym}): DDR5 $${cp.ddr5_16gb_usd} / NAND $${cp.nand_128gb_usd}` : '';
+      document.getElementById('metaSubtitle').textContent =
+        `Official MOTIR e-Gov (N=${s.historicalQuarters.length} qtrs) • DEXKOUS QTD FX: ${s.meta.activePricingFx || s.meta.qtdUsdKrw} (Latest: ${s.meta.liveUsdKrw})${cpStr} • Synced: ${syncTime}`;
+
+      document.getElementById('ncSelectedUsd').textContent = '$' + nc.selectedExportUsdB.toFixed(2) + 'B';
+      document.getElementById('ncQoqGrowth').textContent = (nc.qoqExportGrowthPct >= 0 ? '+' : '') + nc.qoqExportGrowthPct + '% QoQ' + (nc.yoyExportGrowthPct ? ` (+${nc.yoyExportGrowthPct}% YoY)` : '');
+      document.getElementById('ncKrwEquiv').textContent = `(KRW ${nc.selectedExportKrwT.toFixed(1)}T FX-equiv)`;
+      document.getElementById('ncLockedSummary').textContent = `Official Locked: ${nc.lockedMonthsCount}/3 months ($${nc.lockedUsdB.toFixed(2)}B = ${nc.completionPct}%)`;
+      document.getElementById('ncProgressFill').style.width = Math.max(8, nc.completionPct) + '%';
+
+      document.getElementById('monthsGrid').innerHTML = nc.monthBreakdown.map(m => {
+        const isOff = m.status === 'official';
+        const shownVal = activeScenario === 'conservative' ? m.conservative : activeScenario === 'bull' ? m.bull : m.base;
+        return `
+          <div class="month-card ${isOff ? 'official' : 'projected'}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono">${m.ym}</strong>
+              <span class="badge ${isOff ? 'green' : 'amber'}">${isOff ? 'OFFICIAL' : m.status.toUpperCase()}</span>
+            </div>
+            <div style="font-size:20px; font-weight:800; margin:5px 0;" class="mono">$${shownVal.toFixed(2)}B</div>
+            <div style="font-size:11.3px; color:var(--muted);">${m.yoyPct ? `<span class="pos">+${m.yoyPct}% YoY</span> • ` : ''}${m.source}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('scheduleList').innerHTML = s.upcomingSchedule.map(item => `
+        <div class="sched-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${item.agency} — ${item.kind}</strong>
+            <span class="badge ${item.hoursAway <= 24 ? 'green' : ''}">${item.statusLabel}</span>
+          </div>
+          <div style="color:var(--muted); margin-top:3px;">${item.dateIso} KST • Covers: ${item.covers} • ${item.impact}</div>
+        </div>`).join('');
+
+      // Predictions
+      const skh = s.predictions.skHynix;
+      document.getElementById('skhTitle').textContent = `SK Hynix (000660.KS) — ${nc.targetQuarter} Forecast`;
+      document.getElementById('skhRevVal').textContent = skh.revenue.composite.point.toFixed(2) + 'T';
+      document.getElementById('skhRevQoq').textContent = `+${skh.revenue.composite.qoqPct}% QoQ (+${skh.revenue.composite.yoyPct}% YoY)`;
+      document.getElementById('skhRevPi').textContent = `90% PI: [${skh.revenue.composite.low90}T – ${skh.revenue.composite.high90}T]`;
+      document.getElementById('skhOpVal').textContent = skh.operatingProfit.composite.point.toFixed(2) + 'T';
+      document.getElementById('skhOpQoq').textContent = `+${skh.operatingProfit.composite.qoqPct}% QoQ`;
+      document.getElementById('skhOpm').textContent = `Implied OPM: ${skh.impliedOpmPct}% (vs ${skh.prevOpmPct}% prev)`;
+      renderModelTable('skhModelTable', skh.revenue, skh.operatingProfit);
+
+      const sec = s.predictions.samsungDs;
+      document.getElementById('secTitle').textContent = `Samsung Electronics DS (005930.KS) — ${nc.targetQuarter} Forecast`;
+      document.getElementById('secRevVal').textContent = sec.revenue.composite.point.toFixed(2) + 'T';
+      document.getElementById('secRevQoq').textContent = `+${sec.revenue.composite.qoqPct}% QoQ (+${sec.revenue.composite.yoyPct}% YoY)`;
+      document.getElementById('secRevPi').textContent = `90% PI: [${sec.revenue.composite.low90}T – ${sec.revenue.composite.high90}T]`;
+      document.getElementById('secOpVal').textContent = sec.operatingProfit.composite.point.toFixed(2) + 'T';
+      document.getElementById('secOpQoq').textContent = `+${sec.operatingProfit.composite.qoqPct}% QoQ`;
+      document.getElementById('secOpm').textContent = `Implied OPM: ${sec.impliedOpmPct}% (vs ${sec.prevOpmPct}% prev)`;
+      renderModelTable('secModelTable', sec.revenue, sec.operatingProfit);
+
+      // Historical Table
+      const skhFitOp = skh.operatingProfit.backtestFitted;
+      const secFitOp = sec.operatingProfit.backtestFitted;
+      document.getElementById('histTable').innerHTML = `
+        <thead>
+          <tr>
+            <th>Qtr</th><th class="num">KR Semi ($B)</th><th class="num">USD/KRW</th>
+            <th class="num">SKH Rev</th><th class="num">SKH OP (Fit)</th>
+            <th class="num">SEC DS Rev</th><th class="num">SEC DS OP (Fit)</th><th>Cycle / Wedge Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${s.historicalQuarters.slice().reverse().map((h, revIdx) => {
+            const i = s.historicalQuarters.length - 1 - revIdx;
+            return `<tr>
+              <td class="mono"><strong>${h.quarter}</strong></td>
+              <td class="num mono">$${h.krSemiExpUsdB.toFixed(2)}B</td>
+              <td class="num mono">${h.avgUsdKrw}</td>
+              <td class="num mono">${h.skhRev.toFixed(2)}T</td>
+              <td class="num mono">${h.skhOp.toFixed(2)}T <span style="color:var(--muted)">(${skhFitOp[i]})</span></td>
+              <td class="num mono">${h.secDsRev.toFixed(2)}T</td>
+              <td class="num mono">${h.secDsOp.toFixed(2)}T <span style="color:var(--muted)">(${secFitOp[i]})</span></td>
+              <td style="color:var(--muted); max-width:260px;">${h.note || ''}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>`;
+
+      // Live Feed
+      document.getElementById('feedList').innerHTML = (s.liveFeedLog || []).map(f => `
+        <div class="feed-item">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:3px;">
+            <span>${f.source}</span><span class="mono">${f.pubDate || ''}</span>
+          </div>
+          <a href="${f.url || '#'}" target="_blank" style="color:var(--text); text-decoration:none; font-weight:500;">${f.title}</a>
+        </div>`).join('');
+
+      drawCharts();
+    }
+
+    function setupHiDpi(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawCharts() {
+      if (!currentState) return;
+      drawTimelineChart();
+      drawScatterChart();
+    }
+
+    function drawTimelineChart() {
+      const canvas = document.getElementById('timelineCanvas');
+      const { ctx, w, h } = setupHiDpi(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const hist = currentState.historicalQuarters;
+      const nc = currentState.nowcast;
+      const isOp = chartMetric === 'op';
+
+      const labels = [...hist.map(q => q.quarter.slice(2)), nc.targetQuarter.slice(2) + 'E'];
+      const skhSeries = [...hist.map(q => isOp ? q.skhOp : q.skhRev), isOp ? currentState.predictions.skHynix.operatingProfit.composite.point : currentState.predictions.skHynix.revenue.composite.point];
+      const secSeries = [...hist.map(q => isOp ? q.secDsOp : q.secDsRev), isOp ? currentState.predictions.samsungDs.operatingProfit.composite.point : currentState.predictions.samsungDs.revenue.composite.point];
+
+      const skhPred = isOp ? currentState.predictions.skHynix.operatingProfit.composite : currentState.predictions.skHynix.revenue.composite;
+      const secPred = isOp ? currentState.predictions.samsungDs.operatingProfit.composite : currentState.predictions.samsungDs.revenue.composite;
+
+      const allVals = [...skhSeries, ...secSeries, skhPred.low90, skhPred.high90, secPred.low90, secPred.high90, 0];
+      const minV = Math.min(...allVals) - 8;
+      const maxV = Math.max(...allVals) * 1.08;
+
+      const pad = { l: 48, r: 22, t: 22, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xAt = i => pad.l + (i / (labels.length - 1)) * pw;
+      const yAt = v => pad.t + (1 - (v - minV) / (maxV - minV)) * ph;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(147,163,199,0.14)';
+      ctx.fillStyle = '#93a3c7';
+      ctx.font = '11px Inter, sans-serif';
+      for (let g = 0; g <= 5; g++) {
+        const val = minV + (g / 5) * (maxV - minV);
+        const y = yAt(val);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillText(val.toFixed(0) + 'T', 6, y + 4);
+      }
+      if (minV < 0) {
+        const y0 = yAt(0);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+      }
+
+      // X labels
+      labels.forEach((lbl, i) => {
+        if (i % 2 === 0 || i === labels.length - 1) {
+          ctx.fillStyle = i === labels.length - 1 ? '#22d3ee' : '#93a3c7';
+          ctx.fillText(lbl, xAt(i) - 14, h - 10);
+        }
+      });
+
+      function plotSeries(arr, pred, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < arr.length - 1; i++) {
+          const x = xAt(i), y = yAt(arr[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Dashed forecast segment
+        const lastIdx = arr.length - 1;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xAt(lastIdx - 1), yAt(arr[lastIdx - 1]));
+        ctx.lineTo(xAt(lastIdx), yAt(arr[lastIdx]));
+        ctx.stroke();
+        ctx.restore();
+
+        // 90% PI Whisker on Forecast Point
+        const fx = xAt(lastIdx);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(fx, yAt(pred.low90));
+        ctx.lineTo(fx, yAt(pred.high90));
+        ctx.moveTo(fx - 5, yAt(pred.low90)); ctx.lineTo(fx + 5, yAt(pred.low90));
+        ctx.moveTo(fx - 5, yAt(pred.high90)); ctx.lineTo(fx + 5, yAt(pred.high90));
+        ctx.stroke();
+
+        arr.forEach((v, i) => {
+          ctx.fillStyle = i === lastIdx ? '#ffffff' : color;
+          ctx.beginPath();
+          ctx.arc(xAt(i), yAt(v), i === lastIdx ? 5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+          if (i === lastIdx) {
+            ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.stroke();
+          }
+        });
+      }
+
+      plotSeries(secSeries, secPred, '#a78bfa');
+      plotSeries(skhSeries, skhPred, '#22d3ee');
+
+      // Legend
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(pad.l + 8, pad.t + 4, 10, 10);
+      ctx.fillStyle = '#e8eefc'; ctx.fillText('SK Hynix (90% PI)', pad.l + 24, pad.t + 13);
+      ctx.fillStyle = '#a78bfa'; ctx.fillRect(pad.l + 150, pad.t + 4, 10, 10);
+      ctx.fillStyle = '#e8eefc'; ctx.fillText('Samsung DS (90% PI)', pad.l + 166, pad.t + 13);
+    }
+
+    function drawScatterChart() {
+      const canvas = document.getElementById('scatterCanvas');
+      const { ctx, w, h } = setupHiDpi(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const hist = currentState.historicalQuarters;
+      const nc = currentState.nowcast;
+      const skhOls = currentState.predictions.skHynix.operatingProfit.models.olsUsd;
+      const secOls = currentState.predictions.samsungDs.operatingProfit.models.olsUsd;
+      const skhPredOp = currentState.predictions.skHynix.operatingProfit.composite.point;
+      const secPredOp = currentState.predictions.samsungDs.operatingProfit.composite.point;
+
+      const maxX = Math.max(nc.selectedExportUsdB, ...hist.map(q => q.krSemiExpUsdB)) * 1.08;
+      const minX = 12;
+      const minY = -12;
+      const maxY = Math.max(skhPredOp, secPredOp, ...hist.map(q => q.secDsOp)) * 1.1;
+
+      const pad = { l: 48, r: 22, t: 22, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xAt = x => pad.l + ((x - minX) / (maxX - minX)) * pw;
+      const yAt = y => pad.t + (1 - (y - minY) / (maxY - minY)) * ph;
+
+      ctx.strokeStyle = 'rgba(147,163,199,0.14)';
+      ctx.fillStyle = '#93a3c7';
+      ctx.font = '11px Inter, sans-serif';
+      for (let g = 0; g <= 5; g++) {
+        const yv = minY + (g / 5) * (maxY - minY);
+        const y = yAt(yv);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillText(yv.toFixed(0) + 'T', 6, y + 4);
+
+        const xv = minX + (g / 5) * (maxX - minX);
+        ctx.fillText('$' + xv.toFixed(0) + 'B', xAt(xv) - 14, h - 10);
+      }
+
+      function drawRegLine(ols, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.55;
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(xAt(minX), yAt(ols.intercept + ols.slope * minX));
+        ctx.lineTo(xAt(maxX), yAt(ols.intercept + ols.slope * maxX));
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawRegLine(secOls, '#a78bfa');
+      drawRegLine(skhOls, '#22d3ee');
+
+      // Points
+      hist.forEach(q => {
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath(); ctx.arc(xAt(q.krSemiExpUsdB), yAt(q.secDsOp), 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath(); ctx.arc(xAt(q.krSemiExpUsdB), yAt(q.skhOp), 3.6, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Forecast Targets
+      [
+        [nc.selectedExportUsdB, secPredOp, '#a78bfa', `SEC ${nc.targetQuarter}`],
+        [nc.selectedExportUsdB, skhPredOp, '#22d3ee', `SKH ${nc.targetQuarter}`]
+      ].forEach(([fx, fy, col, lbl]) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(xAt(fx), yAt(fy), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.fillText(lbl, xAt(fx) - 58, yAt(fy) - 9);
+      });
+
+      ctx.fillStyle = '#22d3ee'; ctx.fillText(`SKH OP Slope: +${skhOls.slope.toFixed(2)}T / $1B (R²=${skhOls.r2.toFixed(3)})`, pad.l + 8, pad.t + 13);
+      ctx.fillStyle = '#a78bfa'; ctx.fillText(`SEC OP Slope: +${secOls.slope.toFixed(2)}T / $1B (R²=${secOls.r2.toFixed(3)})`, pad.l + 8, pad.t + 30);
+    }
+
+    window.addEventListener('resize', drawCharts);
+    loadState();
+  </script>
+</body>
+</html>

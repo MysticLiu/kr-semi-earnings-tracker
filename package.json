@@ -1,0 +1,12 @@
+{
+  "name": "kr-semi-earnings-tracker",
+  "version": "2.0.0",
+  "description": "Evergreen live dashboard & econometric nowcasting engine for Samsung Electronics DS and SK Hynix quarterly earnings using official South Korean MOTIR/KCS semiconductor export drops.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "sync": "node sync-data.mjs",
+    "build": "node build-static.mjs",
+    "update": "node sync-data.mjs && node build-static.mjs"
+  }
+}
