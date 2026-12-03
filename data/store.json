@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-02T03:25:57.153Z",
+    "lastSyncUtc": "2026-12-03T06:26:52.858Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1343.12,
     "qtdUsdKrw": 1339.2,
@@ -317,6 +317,13 @@
       "type": "motir-kr-monthly"
     },
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "Korea’s Exports Soar 100.2% to Record High in November (#2816)",
+      "pubDate": "2026-12-01",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2816/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "MOTIR/MSIT Official e-Gov (KR)",
       "title": "2026년 10월 정보통신산업(ICT) 수출입 동향 (#172408)",
       "pubDate": "2026-11-16",
@@ -329,13 +336,6 @@
       "pubDate": "2026-11-16",
       "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2792/view",
       "type": "motir-en-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (EN)",
-      "title": "October Exports Top $110 Billion and Trade Surplus Exceeds $40 Billion for Second Consecutive Month (#2773)",
-      "pubDate": "2026-11-02",
-      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2773/view",
-      "type": "motir-en-monthly"
     },
     {
       "source": "MOTIR Official e-Gov (KR)",
