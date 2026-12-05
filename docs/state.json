@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-04T01:51:53.170Z",
+  "generatedAtUtc": "2026-12-05T08:52:47.947Z",
   "meta": {
-    "lastSyncUtc": "2026-12-04T01:51:53.129Z",
+    "lastSyncUtc": "2026-12-05T08:52:47.898Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1343.12,
     "qtdUsdKrw": 1339.2,
@@ -520,8 +520,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 166,
-      "statusLabel": "In 7d"
+      "hoursAway": 135,
+      "statusLabel": "In 6d"
     },
     {
       "dateIso": "2026-12-15",
@@ -529,8 +529,8 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Nov 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 264,
-      "statusLabel": "In 11d"
+      "hoursAway": 233,
+      "statusLabel": "In 10d"
     },
     {
       "dateIso": "2026-12-21",
@@ -538,8 +538,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 406,
-      "statusLabel": "In 17d"
+      "hoursAway": 375,
+      "statusLabel": "In 16d"
     },
     {
       "dateIso": "2027-01-01",
@@ -547,8 +547,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 670,
-      "statusLabel": "In 28d"
+      "hoursAway": 639,
+      "statusLabel": "In 27d"
     },
     {
       "dateIso": "2027-01-11",
@@ -556,8 +556,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 910,
-      "statusLabel": "In 38d"
+      "hoursAway": 879,
+      "statusLabel": "In 37d"
     }
   ],
   "historicalQuarters": [
@@ -856,6 +856,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "Korea Expands Its Retail Presence and Consumer Goods Exports in Mongolia (#2823)",
+      "pubDate": "2026-12-03",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2823/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "MOTIR Official e-Gov (KR)",
       "title": "2026년 11월 수출입 동향 (#172476)",
       "pubDate": "2026-12-01",
@@ -987,13 +994,6 @@
       "pubDate": "2026-03-12",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171585/view",
       "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 2월 수출입 동향 (#171550)",
-      "pubDate": "2026-03-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171550/view",
-      "type": "motir-kr-monthly"
     }
   ]
 }
