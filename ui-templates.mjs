@@ -1521,7 +1521,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
               <p class="diag-body">MOTIR publishes in USD while makers report in KRW. Translating exports by quarterly average DEXKOUS cuts SK Hynix's 15-quarter revenue error nearly in half.</p>
             </div>
             <div class="diag-item">
-              <div class="diag-head"><span>Samsung DS Foundry & HBM drag</span><span class="mono">0.819 pre-26 OP R²</span></div>
+              <div class="diag-head"><span>Samsung DS Foundry drag</span><span class="mono" style="white-space:nowrap;">0.819 OP R²</span></div>
               <p class="diag-body">Samsung DS bundles non-memory Foundry and System LSI losses plus incentive provisions, explaining why SK Hynix tracks customs tighter (0.957 pre-2026 OP R²) during mixed cycles.</p>
             </div>
             <div class="diag-item">
@@ -1757,7 +1757,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = pal.accentInk;
         ctx.textAlign = 'right';
-        ctx.fillText(formatQuarterLabel(M.targetQ) + ' forecast: ' + fxY.toFixed(1) + 'T', tx - 12, ty + 4);
+        ctx.fillText(formatQuarterLabel(M.targetQ) + ' forecast: ' + fxY.toFixed(1) + 'T', tx - 16, Math.max(pad.t + 14, ty - 10));
         pointHits.push({
           x: tx, y: ty,
           title: formatQuarterLabel(M.targetQ) + ' · Ensemble forecast',
