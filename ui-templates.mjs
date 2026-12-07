@@ -463,6 +463,7 @@ const SHARED_CSS = `
   }
   tbody tr:hover { background-color: var(--raised); }
   th.r, td.r { text-align: right; }
+  .compact-table th, .compact-table td { padding: 10px 8px; }
 
   /* Calibration Sliders */
   .slider-stack {
@@ -1600,7 +1601,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           </div>
         </div>
         <div style="overflow-x:auto;">
-          <table id="accuracyTable" style="white-space:nowrap;"></table>
+          <table id="accuracyTable" class="compact-table" style="white-space:nowrap;"></table>
         </div>
       </div>
     </section>
@@ -1616,7 +1617,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
             </div>
           </div>
           <div style="overflow-x:auto; max-height:380px;">
-            <table id="backtestTable" style="white-space:nowrap;"></table>
+            <table id="backtestTable" class="compact-table" style="white-space:nowrap;"></table>
           </div>
         </div>
 
@@ -1737,7 +1738,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       document.getElementById('accuracyTable').innerHTML =
         '<thead><tr><th>Model specification</th><th>Sample</th><th class="r">R²</th><th class="r">Adj. R²</th>'
         + '<th class="r">LOOCV R²</th><th class="r">Slope t</th><th class="r">QoQ Δ r</th><th class="r">% QoQ r</th>'
-        + '<th class="r">Directional</th><th class="r">MAPE</th><th class="r">LOOCV MAPE</th><th class="r">MAE (T)</th></tr></thead>'
+        + '<th class="r">Directional</th><th class="r">MAPE</th><th class="r">OOS MAPE</th><th class="r">MAE (T)</th></tr></thead>'
         + '<tbody>' + rows.map(([name, smp, mod]) =>
           '<tr>'
           + '<td style="font-weight:500;">' + name + '</td>'
