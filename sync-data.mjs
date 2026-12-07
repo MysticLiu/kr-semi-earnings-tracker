@@ -23,7 +23,7 @@ async function fetchWithTimeout(url, timeoutMs = 9000) {
     const res = await fetch(url, {
       signal: ac.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) KR-Semi-Gov-Verifier/2.0',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) KR-Semi-Gov-Verifier/2.1',
         'Accept': 'text/html,application/xhtml+xml,application/xml,text/csv;q=0.9,*/*;q=0.8'
       }
     });
@@ -52,9 +52,9 @@ function stripHtml(html) {
 /**
  * 1. OFFICIAL SOURCE #1: Republic of Korea Ministry of Trade, Industry and Resources (MOTIR)
  *    Korean e-Government Portal (https://www.motir.go.kr/kor/article/ATCL3f49a5a8c)
- *    Publishes the official 1st-of-the-month "수출입 동향" release immediately at 09:00 KST,
- *    including exact semiconductor exports (in 억 달러 = $0.1B), YoY %, DDR5/NAND fixed prices,
- *    and 1–25 day regional customs data.
+ *    - Scrapes official 1st-of-month "수출입 동향" AND 15th-of-month "정보통신산업(ICT) 수출입 동향" releases.
+ *    - Includes annual-vs-monthly safeguard so combined "연간 및 12월" releases never assign a full-year
+ *      semiconductor total to December alone.
  */
 async function scrapeOfficialMotirKorean() {
   const discoveredMonths = [];
@@ -73,8 +73,8 @@ async function scrapeOfficialMotirKorean() {
         const title = stripHtml(m[2]);
         const viewUrl = `https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/${id}/view`;
 
-        // Parse Year and Month from official title e.g. "2026년 11월 수출입 동향" or "2026년 6월 및 상반기 수출입 동향"
         const ymMatch = title.match(/(202\d)년\s*(?:연간\s*및\s*|상반기\s*및\s*)?(\d{1,2})월/);
+        const isAnnualCombined = /연간/.test(title);
         const isIct = /정보통신|ICT/i.test(title);
 
         try {
@@ -91,44 +91,55 @@ async function scrapeOfficialMotirKorean() {
             type: isIct ? 'motir-kr-ict' : 'motir-kr-monthly'
           });
 
-          if (ymMatch && !isIct) {
+          if (ymMatch) {
             const yr = ymMatch[1];
-            const mo = String(parseInt(ymMatch[2], 10)).padStart(2, '0');
+            const moInt = parseInt(ymMatch[2], 10);
+            const mo = String(moInt).padStart(2, '0');
             const ym = `${yr}-${mo}`;
 
-            // Match exact Korean MOTIR semiconductor export syntax:
-            // Pattern A (2026 format): "반도체 수출 (629.8 억 달러 , +264.9%)"
-            // Pattern B (2025 format): "반도체 수출은 ... 166.1 억 달러 (+22.0%)"
-            const patA = vTxt.match(/반도체\s*수출\s*\(\s*([\d,]+(?:\.\d+)?)\s*억\s*(?:달러|불)\s*,\s*([+△-]?\s*\d+(?:\.\d+)?)\s*%?\s*\)/);
-            const patB = vTxt.match(/반도체\s*수출은[^.]{0,120}?([\d,]+(?:\.\d+)?)\s*억\s*(?:달러|불)\s*\(\s*([+△-]?\s*\d+(?:\.\d+)?)\s*%\s*\)/);
-            const semiHit = patA || patB;
-
-            // Match total monthly exports: "수출은 전년 동월 대비 100.2% 증가한 1,216.4 억 달러"
-            const totHit = vTxt.match(/월\s*수출은[\s\S]{0,60}?([\d,]+(?:\.\d+)?)\s*억\s*(?:달러|불)/);
-
-            if (semiHit) {
-              const eokUsd = parseFloat(semiHit[1].replace(/,/g, ''));
-              const semiUsdB = Number((eokUsd / 10.0).toFixed(2));
-              const rawSign = semiHit[2].replace(/\s+/g, '');
-              const yoyPct = rawSign.startsWith('△') || rawSign.startsWith('-')
-                ? -parseFloat(rawSign.replace(/[△+-]/g, ''))
-                : parseFloat(rawSign.replace(/[+]/g, ''));
-
-              const totalUsdB = totHit ? Number((parseFloat(totHit[1].replace(/,/g, '')) / 10.0).toFixed(2)) : null;
-
-              discoveredMonths.push({
-                ym,
-                quarter: ymToQuarter(ym),
-                semiUsdB,
-                totalUsdB,
-                yoyPct,
-                status: 'official',
-                source: `MOTIR Official e-Gov Release #${id} (${regDate})`
-              });
+            // If title is combined "연간 및 12월", restrict extraction to the explicit monthly ("12월") section
+            // so we never accidentally parse the full-year total into a single month.
+            let targetSlice = vTxt;
+            if (isAnnualCombined) {
+              const decHeaderIdx = vTxt.search(new RegExp(`<\\s*${moInt}\\s*월|\\[\\s*${moInt}\\s*월|《\\s*${yr}\\s*년\\s*${moInt}\\s*월|${moInt}\\s*월\\s*수출입\\s*동향`));
+              targetSlice = decHeaderIdx > 0 ? vTxt.slice(decHeaderIdx) : '';
             }
 
-            // Extract official MOTIR memory fixed contract prices if present (latest arrow value in series)
-            if (!latestContractPrices) {
+            if (targetSlice) {
+              const patA = targetSlice.match(/반도체(?:\s*수출)?\s*\(\s*([\d,]+(?:\.\d+)?)\s*억\s*(?:달러|불)\s*,\s*([+△-]?\s*\d+(?:\.\d+)?)\s*%?\s*\)/);
+              const patB = targetSlice.match(/반도체\s*수출은[\s\S]{0,120}?([\d,]+(?:\.\d+)?)\s*억\s*(?:달러|불)\s*\(\s*([+△-]?\s*\d+(?:\.\d+)?)\s*%\s*\)/);
+              const semiHit = patA || patB;
+
+              const totHit = !isIct
+                ? targetSlice.match(new RegExp(`${moInt}\\s*월\\s*수출은[\\s\\S]{0,65}?([\\d,]+(?:\\.\\d+)?)\\s*억\\s*(?:달러|불)`))
+                : null;
+
+              if (semiHit) {
+                const eokUsd = parseFloat(semiHit[1].replace(/,/g, ''));
+                const semiUsdB = Number((eokUsd / 10.0).toFixed(2));
+                const rawSign = semiHit[2].replace(/\s+/g, '');
+                const yoyPct = rawSign.startsWith('△') || rawSign.startsWith('-')
+                  ? -parseFloat(rawSign.replace(/[△+-]/g, ''))
+                  : parseFloat(rawSign.replace(/[+]/g, ''));
+                const totalUsdB = totHit ? Number((parseFloat(totHit[1].replace(/,/g, '')) / 10.0).toFixed(2)) : null;
+
+                // Single-month sanity check (prevents annual totals > $130B from ever entering a monthly slot)
+                if (semiUsdB >= 4.0 && semiUsdB <= 130.0) {
+                  discoveredMonths.push({
+                    ym,
+                    quarter: ymToQuarter(ym),
+                    semiUsdB,
+                    totalUsdB,
+                    yoyPct,
+                    isIctSource: isIct,
+                    status: 'official',
+                    source: `MOTIR Official e-Gov Release #${id} (${regDate})`
+                  });
+                }
+              }
+            }
+
+            if (!isIct && !latestContractPrices) {
               const ddr5Match = vTxt.match(/\(DDR5\s*16Gb\)(?:\s*[\d.]+\s*->)+\s*(\d+(?:\.\d+)?)/i);
               const nandMatch = vTxt.match(/\(NAND\s*128Gb\)(?:\s*[\d.]+\s*->)+\s*(\d+(?:\.\d+)?)/i);
               if (ddr5Match || nandMatch) {
@@ -136,27 +147,28 @@ async function scrapeOfficialMotirKorean() {
                   ym,
                   ddr5_16gb_usd: ddr5Match ? parseFloat(ddr5Match[1]) : null,
                   nand_128gb_usd: nandMatch ? parseFloat(nandMatch[1]) : null,
-                  source: `MOTIR Official Release #${id} (${regDate})`
+                  source: `MOTIR Official e-Gov Release #${id} (${regDate})`
                 };
               }
             }
 
-            // Extract official 1–25 day customs destination breakdown from MOTIR release
-            const reg25 = vTxt.match(/(\d{1,2})\s*\.\s*1\s*~\s*25\s*일\s*대중국\s*수출액[^:]*:\s*반도체\s*([\d.]+)\s*\(\+?([\d.]+)\)/);
-            const us25 = vTxt.match(/1\s*~\s*25\s*일\s*대미국\s*수출액[^:]*:\s*반도체\s*([\d.]+)\s*\(\+?([\d.]+)\)/);
-            if (reg25) {
-              discoveredPrelims.push({
-                period: `${ym} (1–25 Days Official Customs)`,
-                ym,
-                window: '25d',
-                semiYoyPct: parseFloat(reg25[3]),
-                headline: `MOTIR #${id} (${ym} Days 1–25 Customs): China Semi $${(parseFloat(reg25[2]) / 10).toFixed(2)}B (+${reg25[3]}% YoY)${us25 ? `, US Semi $${(parseFloat(us25[1]) / 10).toFixed(2)}B (+${us25[2]}% YoY)` : ''}`,
-                pubDate: regDate
-              });
+            if (!isIct) {
+              const reg25 = vTxt.match(/(\d{1,2})\s*\.\s*1\s*~\s*25\s*일\s*대중국\s*수출액[^:]*:\s*반도체\s*([\d.]+)\s*\(\+?([\d.]+)\)/);
+              const us25 = vTxt.match(/1\s*~\s*25\s*일\s*대미국\s*수출액[^:]*:\s*반도체\s*([\d.]+)\s*\(\+?([\d.]+)\)/);
+              if (reg25) {
+                discoveredPrelims.push({
+                  period: `${ym} (1–25 Days Official Customs)`,
+                  ym,
+                  window: '25d',
+                  semiYoyPct: parseFloat(reg25[3]),
+                  headline: `MOTIR #${id} (${ym} Days 1–25 Customs): China Semi $${(parseFloat(reg25[2]) / 10).toFixed(2)}B (+${reg25[3]}% YoY)${us25 ? `, US Semi $${(parseFloat(us25[1]) / 10).toFixed(2)}B (+${us25[2]}% YoY)` : ''}`,
+                  pubDate: regDate
+                });
+              }
             }
           }
         } catch {
-          // Continue if a single article view times out
+          // Continue if single view times out
         }
       }
     }
@@ -170,7 +182,9 @@ async function scrapeOfficialMotirKorean() {
 /**
  * 2. OFFICIAL SOURCE #2: Republic of Korea MOTIR English e-Government Portal
  *    (https://english.motir.go.kr/eng/article/EATCLdfa319ada)
- *    Fixed decimal-safe regexes so decimal growth percentages (e.g. "259.4 percent") never truncate!
+ *    - Widened announcement window to 180 chars (handles "surged 100.2 percent year-on-year to $121.64 billion in November 2026", #2816!)
+ *    - Supports all MOTIR verbs (rose, increased, surged, soared, climbed, jumped, grew, edged, fell, declined)
+ *    - Explicitly skips Annual / Q1 / H1 aggregate articles when populating single-month slots.
  */
 async function scrapeOfficialMotirEnglish() {
   const discoveredMonths = [];
@@ -186,7 +200,7 @@ async function scrapeOfficialMotirEnglish() {
         const title = stripHtml(m[2]);
         const regDate = stripHtml(m[3]).replace(/^date/i, '').trim();
 
-        if (/Exports/i.test(title) && !/Auto Exports|Retailers|K-Food|WTO|Nuclear|Controls|Summit/i.test(title)) {
+        if (/Exports/i.test(title) && !/Auto Exports|Retailers|K-Food|WTO|Nuclear|Controls|Summit|Mongolia|Buy America/i.test(title)) {
           const viewUrl = `https://english.motir.go.kr/eng/article/EATCLdfa319ada/${id}/view`;
           feedItems.push({
             source: 'MOTIR Official e-Gov (EN)',
@@ -196,34 +210,43 @@ async function scrapeOfficialMotirEnglish() {
             type: /ICT/i.test(title) ? 'motir-en-ict' : 'motir-en-monthly'
           });
 
-          if (!/ICT/i.test(title)) {
+          // Only parse single-month releases (exclude Annual, First-Half, Q1 aggregate summaries)
+          if (!/ICT|Annual|First Half|H1\s+202|Q[1-4]\s+202/i.test(title)) {
             try {
               const vHtml = await fetchWithTimeout(viewUrl, 8000);
               const body = stripHtml(vHtml);
-              const myMatch = body.match(/announced[\s\S]{0,80}?\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(202\d)\b/i);
+              const leadWindow = body.match(/announced[\s\S]{0,220}/i)?.[0] || '';
+              const myMatch = leadWindow.match(/\b(?:in|for(?:\s+the\s+month\s+of)?)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(202\d)\b/i)
+                || leadWindow.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(202\d)\b/i);
 
-              // Decimal-safe patterns matching all official MOTIR English phrasing styles:
-              // Style 1: "semiconductor exports rose 259.4 percent to $56.44 billion"
-              // Style 2: "Semiconductor exports reached $37.2 billion, up 169.4 percent"
-              // Style 3: "Semiconductor exports rose to $31.9 billion (up 173.5 percent)"
-              const s1 = body.match(/semiconductors?(?:\s+exports)?\s+(?:rose|increased|surged|climbed|jumped)\s+(\d+(?:\.\d+)?)\s*percent(?:\s+year-on-year)?\s+to\s+(?:\$|USD\s*)(\d+(?:\.\d+)?)\s*billion/i);
-              const s2 = body.match(/semiconductors?(?:\s+exports)?\s+(?:rose\s+to|reached|hit)\s+(?:\$|USD\s*)(\d+(?:\.\d+)?)\s*billion[\s,(]+(?:up|down)\s+(\d+(?:\.\d+)?)\s*percent/i);
-              const totMatch = body.match(/exports[\s\S]{0,50}?(?:rose|increased|fell|declined)\s+\d+(?:\.\d+)?\s*percent(?:\s+year-on-year)?\s+to\s+(?:\$|USD\s*)(\d+(?:\.\d+)?)\s*billion/i);
+              const verbGroup = '(?:rose|increased|surged|soared|climbed|jumped|grew|advanced|fell|dropped|declined|edged\\s+up|edged\\s+down)';
+              const s1 = body.match(new RegExp(`semiconductors?(?:\\s+exports)?\\s+${verbGroup}\\s+(\\d+(?:\\.\\d+)?)\\s*percent(?:\\s+year-on-year)?\\s+to\\s+(?:\\$|USD\\s*)(\\d+(?:\\.\\d+)?)\\s*billion`, 'i'));
+              const s2 = body.match(/semiconductors?(?:\s+exports)?\s+(?:rose\s+to|reached|hit|amounted\s+to|totaled)\s+(?:\$|USD\s*)(\d+(?:\.\d+)?)\s*billion[\s,(]+(?:up|down)\s+(\d+(?:\.\d+)?)\s*percent/i);
+              const s3 = body.match(/semiconductors?\s*\(\s*(?:up|down)\s+(\d+(?:\.\d+)?)\s*percent\s+to\s+\$(\d+(?:\.\d+)?)\s*billion\s*\)/i);
 
-              if (myMatch && (s1 || s2)) {
+              const totMatch = leadWindow.match(new RegExp(`exports[\\s\\S]{0,65}?${verbGroup}\\s+\\d+(?:\\.\\d+)?\\s*percent(?:\\s+year-on-year)?\\s+to\\s+(?:\\$|USD\\s*)(\\d+(?:\\.\\d+)?)\\s*billion`, 'i'));
+
+              const hit = s1 || s3;
+              if (myMatch && (hit || s2)) {
                 const mo = MONTHS[myMatch[1].toLowerCase()];
                 const ym = `${myMatch[2]}-${mo}`;
-                const semiUsdB = s1 ? parseFloat(s1[2]) : parseFloat(s2[1]);
-                const yoyPct = s1 ? parseFloat(s1[1]) : parseFloat(s2[2]);
-                discoveredMonths.push({
-                  ym,
-                  quarter: ymToQuarter(ym),
-                  semiUsdB,
-                  totalUsdB: totMatch ? parseFloat(totMatch[1]) : null,
-                  yoyPct,
-                  status: 'official',
-                  source: `MOTIR Official Release #${id} (${regDate})`
-                });
+                const semiUsdB = hit ? parseFloat(hit[2]) : parseFloat(s2[1]);
+                const rawPct = hit ? parseFloat(hit[1]) : parseFloat(s2[2]);
+                const isDown = /\b(down|fell|dropped|declined)\b/i.test((hit || s2)[0]);
+                const yoyPct = isDown ? -rawPct : rawPct;
+
+                if (semiUsdB >= 4.0 && semiUsdB <= 130.0) {
+                  discoveredMonths.push({
+                    ym,
+                    quarter: ymToQuarter(ym),
+                    semiUsdB,
+                    totalUsdB: totMatch ? parseFloat(totMatch[1]) : null,
+                    yoyPct,
+                    isIctSource: false,
+                    status: 'official',
+                    source: `MOTIR Official Release #${id} (${regDate})`
+                  });
+                }
               }
             } catch {
               // Ignore single view timeout
@@ -240,8 +263,6 @@ async function scrapeOfficialMotirEnglish() {
 
 /**
  * 3. OFFICIAL SOURCE #3: Federal Reserve / Bank of Korea Official DEXKOUS Daily FX Series
- *    Computes BOTH the latest official daily USD/KRW rate AND the exact Quarter-to-Date (QTD)
- *    trading-day arithmetic mean for the active target quarter.
  */
 async function fetchOfficialDexkousFx(targetQuarter) {
   try {
@@ -269,7 +290,7 @@ async function fetchOfficialDexkousFx(targetQuarter) {
         qtdAvgRate: qtdAvg,
         qtdDays: qtdVals.length,
         updatedDate: latest.dt,
-        source: `Federal Reserve / Bank of Korea Official DEXKOUS (${latest.dt}, QTD N=${qtdVals.length}d)`
+        source: `Federal Reserve / Bank of Korea Official DEXKOUS (obs through ${latest.dt}, QTD N=${qtdVals.length}d)`
       };
     }
   } catch {
@@ -288,25 +309,37 @@ export async function syncLiveExportData() {
   ]);
 
   let newDropsCount = 0;
-  // Merge English first, then Korean e-Gov (since Korean e-Gov carries exact 0.01B 억 달러 precision e.g. 629.8억 = $62.98B!)
-  const mergedMonths = [...enGovRes.discoveredMonths, ...krGovRes.discoveredMonths];
+  // Order: ICT fallback first, then English monthly, then Korean primary monthly (highest 0.01B precision & earliest release!)
+  const krIct = krGovRes.discoveredMonths.filter(m => m.isIctSource);
+  const krPrimary = krGovRes.discoveredMonths.filter(m => !m.isIctSource);
+  const mergedMonths = [...krIct, ...enGovRes.discoveredMonths, ...krPrimary];
 
   for (const m of mergedMonths) {
-    const idx = store.monthlyExports.findIndex(x => x.ym === m.ym);
+    const cleanM = {
+      ym: m.ym,
+      quarter: m.quarter,
+      semiUsdB: m.semiUsdB,
+      totalUsdB: m.totalUsdB,
+      yoyPct: m.yoyPct,
+      status: 'official',
+      source: m.source
+    };
+    const idx = store.monthlyExports.findIndex(x => x.ym === cleanM.ym);
     if (idx === -1) {
-      store.monthlyExports.push(m);
+      store.monthlyExports.push(cleanM);
       newDropsCount++;
     } else {
       const ex = store.monthlyExports[idx];
-      // Preserve higher-precision two-decimal official number if English rounded to 1 decimal (e.g. $44.82B vs $44.8B)
       const exHas2Dec = Math.round(ex.semiUsdB * 100) % 10 !== 0;
-      const newHas2Dec = Math.round(m.semiUsdB * 100) % 10 !== 0;
-      if (newHas2Dec || !exHas2Dec) {
-        ex.semiUsdB = m.semiUsdB;
+      const newHas2Dec = Math.round(cleanM.semiUsdB * 100) % 10 !== 0;
+      if (!m.isIctSource && (newHas2Dec || !exHas2Dec)) {
+        ex.semiUsdB = cleanM.semiUsdB;
       }
-      if (m.totalUsdB && (!ex.totalUsdB || Math.round(m.totalUsdB * 100) % 10 !== 0)) ex.totalUsdB = m.totalUsdB;
-      if (m.yoyPct !== null && m.yoyPct !== undefined) ex.yoyPct = m.yoyPct;
-      if (m.source.includes('e-Gov')) ex.source = m.source;
+      if (cleanM.totalUsdB && (!ex.totalUsdB || Math.round(cleanM.totalUsdB * 100) % 10 !== 0)) {
+        ex.totalUsdB = cleanM.totalUsdB;
+      }
+      if (cleanM.yoyPct !== null && cleanM.yoyPct !== undefined) ex.yoyPct = cleanM.yoyPct;
+      if (!m.isIctSource && cleanM.source.includes('e-Gov')) ex.source = cleanM.source;
     }
   }
   store.monthlyExports.sort((a, b) => a.ym.localeCompare(b.ym));
@@ -325,7 +358,6 @@ export async function syncLiveExportData() {
     store.meta.latestContractPrices = krGovRes.latestContractPrices;
   }
 
-  // Determine active target quarter before pulling QTD FX
   const completedSet = new Set(store.historicalQuarters.map(q => q.quarter));
   const activeWithMonths = [...new Set(store.monthlyExports.map(m => m.quarter))]
     .filter(q => !completedSet.has(q))
@@ -348,7 +380,6 @@ export async function syncLiveExportData() {
   }
   store.meta.lastSyncUtc = new Date().toISOString();
 
-  // Official government feed log
   const allFeeds = [...krGovRes.feedItems, ...enGovRes.feedItems];
   const seen = new Set();
   const deduped = [];
@@ -365,6 +396,8 @@ export async function syncLiveExportData() {
   return {
     syncedAt: store.meta.lastSyncUtc,
     newDropsCount,
+    enMonthsParsed: enGovRes.discoveredMonths.map(m => `${m.ym}:$${m.semiUsdB}B`),
+    krMonthsParsed: krPrimary.map(m => `${m.ym}:$${m.semiUsdB}B`),
     liveUsdKrw: store.meta.liveUsdKrw,
     qtdUsdKrw: store.meta.qtdUsdKrw,
     latestContractPrices: store.meta.latestContractPrices,

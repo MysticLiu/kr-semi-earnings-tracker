@@ -48,17 +48,47 @@ export function fitLinearModel(xs, ys) {
   mae /= n;
   const mape = allPositive ? (mapeSum / n) * 100 : null;
   const df = Math.max(1, n - 2);
+  const adjR2 = n > 2 ? 1 - ((1 - r2) * (n - 1)) / (n - 2) : r2;
   const se = Math.sqrt(sse / df);
+  const seSlope = sxx > 0 ? se / Math.sqrt(sxx) : 0;
+  const tStat = seSlope > 0 ? slope / seSlope : 0;
 
-  // QoQ Directional Accuracy & QoQ First-Difference Correlation
+  // Leave-One-Out Cross-Validation (LOOCV) Out-of-Sample Error & R²
+  let loocvMaeSum = 0, loocvMapeSum = 0, loocvSse = 0;
+  for (let i = 0; i < n; i++) {
+    const tx = xs.filter((_, k) => k !== i);
+    const ty = ys.filter((_, k) => k !== i);
+    const tn = n - 1;
+    const tmx = tx.reduce((a, b) => a + b, 0) / tn;
+    const tmy = ty.reduce((a, b) => a + b, 0) / tn;
+    let tsxy = 0, tsxx = 0;
+    for (let k = 0; k < tn; k++) {
+      tsxy += (tx[k] - tmx) * (ty[k] - tmy);
+      tsxx += (tx[k] - tmx) ** 2;
+    }
+    const tb = tsxx > 0 ? tsxy / tsxx : 0;
+    const ta = tmy - tb * tmx;
+    const oosPred = ta + tb * xs[i];
+    const oosErr = Math.abs(ys[i] - oosPred);
+    loocvMaeSum += oosErr;
+    loocvSse += oosErr * oosErr;
+    if (allPositive) loocvMapeSum += oosErr / ys[i];
+  }
+  const loocvR2 = syy > 0 ? 1 - loocvSse / syy : 0;
+  const loocvMae = loocvMaeSum / n;
+  const loocvMape = allPositive ? (loocvMapeSum / n) * 100 : null;
+
+  // QoQ Directional Accuracy, First-Difference Correlation (Δr) & Sequential % Growth Correlation (%QoQ r)
   let dirHits = 0;
   const qoqTotal = n - 1;
-  const dxs = [], dys = [];
+  const dxs = [], dys = [], pctDxs = [], pctDys = [];
   for (let i = 1; i < n; i++) {
     const dx = xs[i] - xs[i - 1];
     const dy = ys[i] - ys[i - 1];
     dxs.push(dx);
     dys.push(dy);
+    if (xs[i - 1] > 0) pctDxs.push(dx / xs[i - 1]);
+    if (allPositive && ys[i - 1] > 0) pctDys.push(dy / ys[i - 1]);
     if ((dx > 0 && dy > 0) || (dx < 0 && dy < 0) || (dx === 0 && dy === 0)) dirHits++;
   }
   const mdx = dxs.reduce((a, b) => a + b, 0) / qoqTotal;
@@ -70,6 +100,19 @@ export function fitLinearModel(xs, ys) {
     qyy += (dys[i] - mdy) ** 2;
   }
   const qoqR = qxx > 0 && qyy > 0 ? qxy / Math.sqrt(qxx * qyy) : 0;
+
+  let pctQoqR = null;
+  if (allPositive && pctDxs.length === qoqTotal && pctDys.length === qoqTotal) {
+    const mpx = pctDxs.reduce((a, b) => a + b, 0) / qoqTotal;
+    const mpy = pctDys.reduce((a, b) => a + b, 0) / qoqTotal;
+    let pxy = 0, pxx = 0, pyy = 0;
+    for (let i = 0; i < qoqTotal; i++) {
+      pxy += (pctDxs[i] - mpx) * (pctDys[i] - mpy);
+      pxx += (pctDxs[i] - mpx) ** 2;
+      pyy += (pctDys[i] - mpy) ** 2;
+    }
+    pctQoqR = pxx > 0 && pyy > 0 ? pxy / Math.sqrt(pxx * pyy) : 0;
+  }
 
   function predict(xStar) {
     const point = intercept + slope * xStar;
@@ -90,12 +133,18 @@ export function fitLinearModel(xs, ys) {
     intercept: Number(intercept.toFixed(4)),
     r: Number(r.toFixed(4)),
     r2: Number(r2.toFixed(4)),
+    adjR2: Number(adjR2.toFixed(4)),
+    tStat: Number(tStat.toFixed(1)),
     qoqR: Number(qoqR.toFixed(4)),
+    pctQoqR: pctQoqR !== null ? Number(pctQoqR.toFixed(4)) : null,
     dirAccPct: Number(((dirHits / qoqTotal) * 100).toFixed(1)),
     dirHits,
     dirTotal: qoqTotal,
     mape: mape !== null ? Number(mape.toFixed(1)) : null,
     mae: Number(mae.toFixed(2)),
+    loocvR2: Number(loocvR2.toFixed(4)),
+    loocvMae: Number(loocvMae.toFixed(2)),
+    loocvMape: loocvMape !== null ? Number(loocvMape.toFixed(1)) : null,
     se: Number(se.toFixed(2)),
     fitted,
     residuals,
@@ -140,16 +189,17 @@ export function fitArdlModel(xCurr, xLag, ys) {
   const fitted = [];
   for (let i = 0; i < n; i++) {
     const p = alpha + b0 * xCurr[i] + b1 * xLag[i];
-    fitted.push(p);
+    fitted.push(Number(p.toFixed(2)));
     sse += (ys[i] - p) ** 2;
     if (i > 0) {
       const dp = p - fitted[i - 1];
       const dy = ys[i] - ys[i - 1];
-      if ((dp >= 0 && dy >= 0) || (dp < 0 && dy < 0)) hits++;
+      if ((dp > 0 && dy > 0) || (dp < 0 && dy < 0) || (dp === 0 && dy === 0)) hits++;
     }
   }
   const r2 = syy > 0 ? Math.max(0, 1 - sse / syy) : 0;
   const df = Math.max(1, n - 3);
+  const adjR2 = n > 3 ? 1 - ((1 - r2) * (n - 1)) / (n - 3) : r2;
   const se = Math.sqrt(sse / df);
 
   return {
@@ -158,15 +208,25 @@ export function fitArdlModel(xCurr, xLag, ys) {
     betaLag: Number(b1.toFixed(4)),
     r: Number(Math.sqrt(r2).toFixed(4)),
     r2: Number(r2.toFixed(4)),
+    adjR2: Number(adjR2.toFixed(4)),
     dirAccPct: Number(((hits / Math.max(1, n - 1)) * 100).toFixed(1)),
     se: Number(se.toFixed(2)),
+    fitted,
     predict(xCurrStar, xLagStar) {
       const pt = alpha + b0 * xCurrStar + b1 * xLagStar;
-      const hw = tCrit90(df) * se * Math.sqrt(1 + 1 / n);
+      const d1 = xCurrStar - mx1;
+      const d2 = xLagStar - mx2;
+      const quad = Math.abs(det) > 1e-9
+        ? (d1 * d1 * s22 - 2 * d1 * d2 * s12 + d2 * d2 * s11) / det
+        : (s11 > 0 ? (d1 * d1) / s11 : 0);
+      const predSe = se * Math.sqrt(1 + 1 / n + Math.max(0, quad));
+      const hw = tCrit90(df) * predSe;
       return {
         point: Number(pt.toFixed(2)),
         low90: Number((pt - hw).toFixed(2)),
-        high90: Number((pt + hw).toFixed(2))
+        high90: Number((pt + hw).toFixed(2)),
+        predSe: Number(predSe.toFixed(2)),
+        halfWidth: Number(hw.toFixed(2))
       };
     }
   };
@@ -339,10 +399,34 @@ export function buildDashboardModelState(store, customOverrides = {}) {
   const xCurr = xUsd.slice(1);
   const xLag = xUsd.slice(0, -1);
 
+  function summarizeOls(mod, pred = {}) {
+    return {
+      ...pred,
+      n: mod.n,
+      r: mod.r,
+      r2: mod.r2,
+      adjR2: mod.adjR2,
+      tStat: mod.tStat,
+      qoqR: mod.qoqR,
+      pctQoqR: mod.pctQoqR,
+      mape: mod.mape,
+      mae: mod.mae,
+      loocvR2: mod.loocvR2,
+      loocvMae: mod.loocvMae,
+      loocvMape: mod.loocvMape,
+      dirAccPct: mod.dirAccPct,
+      dirHits: mod.dirHits,
+      dirTotal: mod.dirTotal,
+      slope: mod.slope,
+      intercept: mod.intercept
+    };
+  }
+
   function evaluateTarget(key, wedgeDeltaKrwT = 0, pctBoost = 0) {
     const olsFull = fitLinearModel(xUsd, targets[key]);
     const olsPre = fitLinearModel(xUsd.slice(0, preIdx), targets[key].slice(0, preIdx));
     const fxFull = fitLinearModel(xKrwT, targets[key]);
+    const fxPre = fitLinearModel(xKrwT.slice(0, preIdx), targets[key].slice(0, preIdx));
     const ardlMod = fitArdlModel(xCurr, xLag, targets[key].slice(1));
     const leadDiag = fitLinearModel(xLag, targets[key].slice(1));
 
@@ -375,14 +459,17 @@ export function buildDashboardModelState(store, customOverrides = {}) {
         yoyActual
       },
       models: {
-        olsUsd: { ...pOls, r: olsFull.r, r2: olsFull.r2, qoqR: olsFull.qoqR, mape: olsFull.mape, mae: olsFull.mae, dirAccPct: olsFull.dirAccPct, slope: olsFull.slope, intercept: olsFull.intercept },
-        olsPre2026: { r: olsPre.r, r2: olsPre.r2, qoqR: olsPre.qoqR, mape: olsPre.mape, mae: olsPre.mae, dirAccPct: olsPre.dirAccPct },
-        fxKrw: { ...pFx, r: fxFull.r, r2: fxFull.r2, qoqR: fxFull.qoqR, mape: fxFull.mape, mae: fxFull.mae, dirAccPct: fxFull.dirAccPct, slope: fxFull.slope, intercept: fxFull.intercept },
-        ardl01: { ...pArdl, r: ardlMod.r, r2: ardlMod.r2, dirAccPct: ardlMod.dirAccPct, betaCurr: ardlMod.betaCurr, betaLag: ardlMod.betaLag },
-        lead1QDiag: { r: leadDiag.r, r2: leadDiag.r2, dirAccPct: leadDiag.dirAccPct }
+        olsUsd: summarizeOls(olsFull, pOls),
+        olsPre2026: summarizeOls(olsPre),
+        fxKrw: summarizeOls(fxFull, pFx),
+        fxPre2026: summarizeOls(fxPre),
+        ardl01: { ...pArdl, r: ardlMod.r, r2: ardlMod.r2, adjR2: ardlMod.adjR2, dirAccPct: ardlMod.dirAccPct, betaCurr: ardlMod.betaCurr, betaLag: ardlMod.betaLag },
+        lead1QDiag: summarizeOls(leadDiag)
       },
       backtestFitted: olsFull.fitted,
-      backtestResiduals: olsFull.residuals
+      backtestResiduals: olsFull.residuals,
+      fxBacktestFitted: fxFull.fitted,
+      fxBacktestResiduals: fxFull.residuals
     };
   }
 
@@ -433,6 +520,23 @@ export function buildDashboardModelState(store, customOverrides = {}) {
 
   const combSummaryFull = fitLinearModel(xUsd, targets.combRev);
   const combSummaryPre = fitLinearModel(xUsd.slice(0, preIdx), targets.combRev.slice(0, preIdx));
+  const combFxFull = fitLinearModel(xKrwT, targets.combRev);
+  const combFxPre = fitLinearModel(xKrwT.slice(0, preIdx), targets.combRev.slice(0, preIdx));
+
+  const duopolyCoverageByYear = {};
+  for (const yr of ['2023', '2024', '2025', '2026']) {
+    const qs = hist.filter(h => h.quarter.startsWith(yr));
+    if (qs.length > 0) {
+      const expUsdB = qs.reduce((a, q) => a + q.krSemiExpUsdB, 0);
+      const revUsdB = qs.reduce((a, q) => a + ((q.skhRev + q.secDsRev) * 1000) / q.avgUsdKrw, 0);
+      duopolyCoverageByYear[yr] = {
+        quarters: qs.length,
+        motirSemiUsdB: Number(expUsdB.toFixed(2)),
+        consolidatedDuopolyUsdB: Number(revUsdB.toFixed(2)),
+        consolidatedToExportPct: Number(((revUsdB / expUsdB) * 100).toFixed(1))
+      };
+    }
+  }
 
   return {
     generatedAtUtc: new Date().toISOString(),
@@ -442,8 +546,11 @@ export function buildDashboardModelState(store, customOverrides = {}) {
     },
     wedgesUsed: wedges,
     auditDiagnostics: {
-      combinedDuopolyFull: { r: combSummaryFull.r, r2: combSummaryFull.r2, dirAccPct: combSummaryFull.dirAccPct, mape: combSummaryFull.mape },
-      combinedDuopolyPre2026: { r: combSummaryPre.r, r2: combSummaryPre.r2, dirAccPct: combSummaryPre.dirAccPct, mape: combSummaryPre.mape }
+      combinedDuopolyFull: summarizeOls(combSummaryFull),
+      combinedDuopolyPre2026: summarizeOls(combSummaryPre),
+      combinedDuopolyFxFull: summarizeOls(combFxFull),
+      combinedDuopolyFxPre2026: summarizeOls(combFxPre),
+      duopolyCoverageByYear
     },
     nowcast: {
       targetQuarter: targetQ,

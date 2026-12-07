@@ -640,31 +640,64 @@ const SHARED_ENGINE_JS = `
     const mx = xs.reduce((a,b)=>a+b,0)/n, my = ys.reduce((a,b)=>a+b,0)/n;
     let sxy=0, sxx=0, syy=0;
     for (let i=0;i<n;i++){ const dx=xs[i]-mx, dy=ys[i]-my; sxy+=dx*dy; sxx+=dx*dx; syy+=dy*dy; }
-    const slope = sxy/sxx, intercept = my - slope*mx, r = sxy/Math.sqrt(sxx*syy);
+    const slope = sxy/sxx, intercept = my - slope*mx, r = sxy/Math.sqrt(sxx*syy), r2 = r*r;
+    const adjR2 = n > 2 ? 1 - ((1 - r2)*(n - 1))/(n - 2) : r2;
     let sse=0, mae=0, mapeSum=0, allPos=true, hits=0;
-    const dxs=[], dys=[];
+    const dxs=[], dys=[], pctDxs=[], pctDys=[];
     const fitted = xs.map((x,i) => {
       const p = intercept + slope*x;
       const err = ys[i] - p;
       sse += err*err; mae += Math.abs(err);
       if (ys[i] <= 0) allPos = false; else mapeSum += Math.abs(err)/ys[i];
-      if (i>0) {
-        const dx = xs[i]-xs[i-1], dy = ys[i]-ys[i-1];
-        dxs.push(dx); dys.push(dy);
-        if ((dx>=0)===(dy>=0)) hits++;
-      }
       return Number(p.toFixed(2));
     });
+    for (let i=1;i<n;i++) {
+      const dx = xs[i]-xs[i-1], dy = ys[i]-ys[i-1];
+      dxs.push(dx); dys.push(dy);
+      if (xs[i-1] > 0) pctDxs.push(dx / xs[i-1]);
+      if (allPos && ys[i-1] > 0) pctDys.push(dy / ys[i-1]);
+      if ((dx > 0 && dy > 0) || (dx < 0 && dy < 0) || (dx === 0 && dy === 0)) hits++;
+    }
     const qn = dxs.length;
     const mdx = dxs.reduce((a,b)=>a+b,0)/qn, mdy = dys.reduce((a,b)=>a+b,0)/qn;
     let qxy=0, qxx=0, qyy=0;
     for (let i=0;i<qn;i++){ qxy+=(dxs[i]-mdx)*(dys[i]-mdy); qxx+=(dxs[i]-mdx)**2; qyy+=(dys[i]-mdy)**2; }
     const qoqR = qxx>0 && qyy>0 ? qxy/Math.sqrt(qxx*qyy) : 0;
+
+    let pctQoqR = null;
+    if (allPos && pctDxs.length === qn && pctDys.length === qn) {
+      const mpx = pctDxs.reduce((a,b)=>a+b,0)/qn, mpy = pctDys.reduce((a,b)=>a+b,0)/qn;
+      let pxy=0, pxx=0, pyy=0;
+      for (let i=0;i<qn;i++){ pxy+=(pctDxs[i]-mpx)*(pctDys[i]-mpy); pxx+=(pctDxs[i]-mpx)**2; pyy+=(pctDys[i]-mpy)**2; }
+      pctQoqR = pxx>0 && pyy>0 ? pxy/Math.sqrt(pxx*pyy) : 0;
+    }
+
     const df = Math.max(1, n-2), se = Math.sqrt(sse/df);
+    const seSlope = sxx > 0 ? se / Math.sqrt(sxx) : 0;
+    const tStat = seSlope > 0 ? slope / seSlope : 0;
+
+    // Leave-One-Out Cross-Validation (LOOCV) Out-of-Sample Error & R²
+    let loocvMaeSum=0, loocvMapeSum=0, loocvSse=0;
+    for (let i=0;i<n;i++) {
+      const tx = xs.filter((_,k)=>k!==i), ty = ys.filter((_,k)=>k!==i);
+      const tn = n - 1;
+      const tmx = tx.reduce((a,b)=>a+b,0)/tn, tmy = ty.reduce((a,b)=>a+b,0)/tn;
+      let tsxy=0, tsxx=0;
+      for (let k=0;k<tn;k++){ tsxy+=(tx[k]-tmx)*(ty[k]-tmy); tsxx+=(tx[k]-tmx)**2; }
+      const tb = tsxx > 0 ? tsxy/tsxx : 0, ta = tmy - tb*tmx;
+      const oosErr = Math.abs(ys[i] - (ta + tb*xs[i]));
+      loocvMaeSum += oosErr; loocvSse += oosErr*oosErr;
+      if (allPos) loocvMapeSum += oosErr / ys[i];
+    }
+    const loocvR2 = syy > 0 ? 1 - loocvSse / syy : 0;
+
     return {
-      n, slope, intercept, r, r2: r*r, qoqR,
+      n, slope, intercept, r, r2, adjR2, tStat, qoqR, pctQoqR,
       mae: Number((mae/n).toFixed(2)),
       mape: allPos ? Number(((mapeSum/n)*100).toFixed(1)) : null,
+      loocvR2,
+      loocvMae: Number((loocvMaeSum/n).toFixed(2)),
+      loocvMape: allPos ? Number(((loocvMapeSum/n)*100).toFixed(1)) : null,
       dirHits: hits, dirTotal: qn,
       dirAccPct: Number(((hits/qn)*100).toFixed(1)),
       fitted,
@@ -691,15 +724,28 @@ const SHARED_ENGINE_JS = `
     const alpha = my - b0*m1 - b1*m2;
     let sse=0, hits=0, prevP=0;
     for (let i=0;i<n;i++){
-      const p = alpha + b0*xCurr[i] + b1*xLag[i];
-      sse += (ys[i]-p)**2;
-      if (i>0 && ((p-prevP>=0)===(ys[i]-ys[i-1]>=0))) hits++;
+      const p = Number((alpha + b0*xCurr[i] + b1*xLag[i]).toFixed(2));
+      sse += (ys[i] - (alpha + b0*xCurr[i] + b1*xLag[i]))**2;
+      if (i>0) {
+        const dp = p - prevP, dy = ys[i] - ys[i-1];
+        if ((dp > 0 && dy > 0) || (dp < 0 && dy < 0) || (dp === 0 && dy === 0)) hits++;
+      }
       prevP = p;
     }
+    const r2 = syy > 0 ? Math.max(0, 1 - sse/syy) : 0;
+    const df = Math.max(1, n - 3);
+    const adjR2 = n > 3 ? 1 - ((1 - r2)*(n - 1))/(n - 3) : r2;
+    const se = Math.sqrt(sse / df);
     return {
-      r2: Math.max(0, 1 - sse/syy),
+      r: Math.sqrt(r2), r2, adjR2, betaCurr: b0, betaLag: b1,
       dirAccPct: Number(((hits/Math.max(1,n-1))*100).toFixed(1)),
-      predict: (xc, xl) => ({ point: Number((alpha + b0*xc + b1*xl).toFixed(2)) })
+      predict: (xc, xl) => {
+        const pt = alpha + b0*xc + b1*xl;
+        const d1 = xc - m1, d2 = xl - m2;
+        const quad = Math.abs(det) > 1e-9 ? (d1*d1*s22 - 2*d1*d2*s12 + d2*d2*s11)/det : (s11 > 0 ? (d1*d1)/s11 : 0);
+        const hw = tCrit90(df) * se * Math.sqrt(1 + 1/n + Math.max(0, quad));
+        return { point: Number(pt.toFixed(2)), low90: Number((pt-hw).toFixed(2)), high90: Number((pt+hw).toFixed(2)), halfWidth: Number(hw.toFixed(2)) };
+      }
     };
   }
 
@@ -767,8 +813,11 @@ const SHARED_ENGINE_JS = `
     const skhOp = evalMetric('skhOp', 0, skhBoost);
     const secRev = evalMetric('secDsRev', 0, 0);
     const secOp = evalMetric('secDsOp', secDrag, 0);
-    const combRev = fitOls(xUsd, hist.map(h => Number((h.skhRev + h.secDsRev).toFixed(2))));
-    const combRevPre = fitOls(xUsd.slice(0,preIdx), hist.slice(0,preIdx).map(h => Number((h.skhRev + h.secDsRev).toFixed(2))));
+    const combSeries = hist.map(h => Number((h.skhRev + h.secDsRev).toFixed(2)));
+    const combRev = fitOls(xUsd, combSeries);
+    const combRevPre = fitOls(xUsd.slice(0,preIdx), combSeries.slice(0,preIdx));
+    const combRevFx = fitOls(xKrw, combSeries);
+    const combRevFxPre = fitOls(xKrw.slice(0,preIdx), combSeries.slice(0,preIdx));
 
     const skhCostM = fitOls(hist.map(h=>h.skhRev), hist.map(h=>h.skhRev-h.skhOp));
     const secCostM = fitOls(hist.map(h=>h.secDsRev), hist.map(h=>h.secDsRev-h.secDsOp));
@@ -784,6 +833,9 @@ const SHARED_ENGINE_JS = `
       opR.composite.low90 = Number((fp - hb).toFixed(2));
       opR.composite.high90 = Number(Math.min(fp + hb, revR.composite.high90*(cap+0.02)).toFixed(2));
       opR.composite.qoqPct = Number((((fp - opR.composite.prev)/opR.composite.prev)*100).toFixed(1));
+      if (opR.composite.yoy > 0) {
+        opR.composite.yoyPct = Number((((fp - opR.composite.yoy)/opR.composite.yoy)*100).toFixed(1));
+      }
     }
     finishOp(skhOp, skhRev, skhCostOp, 0.835);
     finishOp(secOp, secRev, secCostOp, 0.775);
@@ -794,7 +846,7 @@ const SHARED_ENGINE_JS = `
       qoqExp: Number((((selUsd - lastH.krSemiExpUsdB)/lastH.krSemiExpUsdB)*100).toFixed(1)),
       yoyExp: Number((((selUsd - hist[hist.length-4].krSemiExpUsdB)/hist[hist.length-4].krSemiExpUsdB)*100).toFixed(1)),
       fxDeltaPct: Number((((fx - lastH.avgUsdKrw)/lastH.avgUsdKrw)*100).toFixed(1)),
-      monthBreakdown, skhRev, skhOp, secRev, secOp, combRev, combRevPre,
+      monthBreakdown, skhRev, skhOp, secRev, secOp, combRev, combRevPre, combRevFx, combRevFxPre,
       skhOpm: Number(((skhOp.composite.point/skhRev.composite.point)*100).toFixed(1)),
       secOpm: Number(((secOp.composite.point/secRev.composite.point)*100).toFixed(1)),
       prevSkhOpm: Number(((lastH.skhOp/lastH.skhRev)*100).toFixed(1)),
@@ -985,7 +1037,7 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
                 <span class="company-name">SK Hynix</span>
                 <span class="company-ticker mono">000660.KS · Pure-play memory</span>
               </div>
-              <div class="company-fit mono" id="skhFitMeta">R² 0.998 · 2.9% FX MAPE · 100% directional</div>
+              <div class="company-fit mono" id="skhFitMeta">R² 0.9986 · 2.9% MAPE · 3.4% LOOCV · 100% directional</div>
             </div>
             <div class="company-metrics">
               <div class="metric-block">
@@ -1014,7 +1066,7 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
                 <span class="company-name">Samsung Electronics DS</span>
                 <span class="company-ticker mono">005930.KS · Memory, Foundry & System LSI</span>
               </div>
-              <div class="company-fit mono" id="secFitMeta">R² 0.991 FX rev · 0.819 pre-2026 OP · Wedge-adjusted</div>
+              <div class="company-fit mono" id="secFitMeta">R² 0.9912 FX rev · 0.8194 pre-2026 OP · Wedge-adjusted</div>
             </div>
             <div class="company-metrics">
               <div class="metric-block">
@@ -1198,7 +1250,8 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
       document.getElementById('delNowcast').innerHTML = '<span class="' + (m.qoqExp>=0?'pos':'neg') + '">' + (m.qoqExp>=0?'+':'') + m.qoqExp.toFixed(1) + '%</span> vs ' + formatQuarterLabel(m.lastH.quarter) + ' ($' + m.lastH.krSemiExpUsdB.toFixed(2) + 'B)';
 
       document.getElementById('valFx').textContent = m.fx.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      document.getElementById('delFx').textContent = (m.fxDeltaPct>=0?'+':'') + m.fxDeltaPct.toFixed(1) + '% vs Q3 avg (' + m.lastH.avgUsdKrw.toFixed(1) + ')';
+      const fxObsNote = store.meta.fxUpdatedUtc ? ' · DEXKOUS ' + store.meta.fxUpdatedUtc : '';
+      document.getElementById('delFx').textContent = (m.fxDeltaPct>=0?'+':'') + m.fxDeltaPct.toFixed(1) + '% vs Q3 (' + m.lastH.avgUsdKrw.toFixed(1) + ')' + fxObsNote;
       document.getElementById('chartKrwMeta').textContent = 'KRW ' + m.selKrw.toFixed(1) + 'T equiv';
 
       // Q4 Monthly Ledger
@@ -1454,18 +1507,18 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       <div class="stat-row">
         <div class="stat-card">
           <div class="stat-label">SK Hynix revenue fit (FX-KRW)</div>
-          <div class="stat-value mono accent" id="stSkhR2">0.999</div>
-          <div class="stat-delta mono" id="stSkhMape">2.9% MAPE · 0.73T MAE</div>
+          <div class="stat-value mono accent" id="stSkhR2">0.9986</div>
+          <div class="stat-delta mono" id="stSkhMape">2.9% MAPE · 3.4% LOOCV MAPE</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Pre-2026 normal cycle R²</div>
-          <div class="stat-value mono" id="stPreR2">0.979</div>
-          <div class="stat-delta mono" id="stPreSub">SK Hynix rev · 0.957 Samsung rev</div>
+          <div class="stat-value mono" id="stPreR2">0.9932</div>
+          <div class="stat-delta mono" id="stPreSub">SKH FX rev · 0.9787 USD · 0.9566 SEC</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Quarterly directional accuracy</div>
           <div class="stat-value mono" id="stDirAcc">100%</div>
-          <div class="stat-delta mono">14 of 14 quarters on revenue</div>
+          <div class="stat-delta mono" id="stDirSub">14 of 14 quarters · t = 96.2</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Timeliness lead before earnings</div>
@@ -1488,6 +1541,10 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
               <div class="seg" role="group" aria-label="Chart mode">
                 <button id="mode-scatter" class="active" onclick="setMode('scatter')">Regression scatter</button>
                 <button id="mode-backtest" onclick="setMode('backtest')">Actual vs model fit</button>
+              </div>
+              <div class="seg" role="group" aria-label="Predictor basis">
+                <button id="basis-fx" class="active" onclick="setBasis('fx')">FX-KRW basis</button>
+                <button id="basis-usd" onclick="setBasis('usd')">USD basis</button>
               </div>
               <div class="seg" role="group" aria-label="Target series">
                 <button id="tgt-skhRev" class="active" onclick="setTarget('skhRev')">SKH rev</button>
@@ -1513,19 +1570,19 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           </div>
           <div>
             <div class="diag-item">
-              <div class="diag-head"><span>Duopoly export coverage</span><span class="mono pos">91.6%–92.3%</span></div>
-              <p class="diag-body">Combined SK Hynix and Samsung DS revenue accounts for over 91% of South Korea's entire national semiconductor export value, mapping macro customs directly to corporate top lines.</p>
+              <div class="diag-head"><span>Duopoly revenue vs exports</span><span class="mono pos" style="white-space:nowrap;">91.5%–92.1%</span></div>
+              <p class="diag-body">Consolidated SK Hynix + Samsung DS revenue equaled 91.5%–92.1% of national semi exports in 2024–2025 (119.6% in Q1–Q3 2026 including overseas China/US fabs and domestic sales), while the pair accounts for &gt;95% of domestic memory exports.</p>
             </div>
             <div class="diag-item">
-              <div class="diag-head"><span>FX translation wedge</span><span class="mono">5.2% → 2.9% MAPE</span></div>
-              <p class="diag-body">MOTIR publishes in USD while makers report in KRW. Translating exports by quarterly average DEXKOUS cuts SK Hynix's 15-quarter revenue error nearly in half.</p>
+              <div class="diag-head"><span>FX translation wedge</span><span class="mono" style="white-space:nowrap;">5.2% → 2.9% MAPE</span></div>
+              <p class="diag-body">MOTIR publishes in USD while makers report in KRW. Translating exports by quarterly average DEXKOUS cuts SK Hynix's 15-quarter revenue MAPE from 5.2% to 2.9% (3.4% out-of-sample LOOCV).</p>
             </div>
             <div class="diag-item">
-              <div class="diag-head"><span>Samsung DS Foundry drag</span><span class="mono" style="white-space:nowrap;">0.819 OP R²</span></div>
-              <p class="diag-body">Samsung DS bundles non-memory Foundry and System LSI losses plus incentive provisions, explaining why SK Hynix tracks customs tighter (0.957 pre-2026 OP R²) during mixed cycles.</p>
+              <div class="diag-head"><span>Samsung DS Foundry drag</span><span class="mono" style="white-space:nowrap;">0.8194 OP R²</span></div>
+              <p class="diag-body">Samsung DS bundles non-memory Foundry and System LSI losses plus incentive provisions, explaining why SK Hynix tracks customs tighter (0.9569 pre-2026 OP R²) during mixed cycles.</p>
             </div>
             <div class="diag-item">
-              <div class="diag-head"><span>Contrast with Taiwan MOF data</span><span class="mono">2.5% coverage</span></div>
+              <div class="diag-head"><span>Contrast with Taiwan MOF data</span><span class="mono" style="white-space:nowrap;">2.5% coverage</span></div>
               <p class="diag-body">Taiwan's headline exports are logic-dominated (TSMC) and HS 8542.32 memory is roughly 78% Micron Taiwan and OSAT re-exports, making Korea's dataset uniquely predictive for domestic makers.</p>
             </div>
           </div>
@@ -1538,12 +1595,12 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Statistical accuracy matrix</h2>
-            <p class="card-caption">Full-cycle sample (Q1 2023 – Q3 2026, N = 15) tested alongside pre-supercycle normal regime (Q1 2023 – Q4 2025, N = 12)</p>
+            <h2 class="card-title">Statistical accuracy &amp; cross-validation matrix</h2>
+            <p class="card-caption">Full-cycle sample (Q1 2023 – Q3 2026, N = 15) and pre-supercycle normal regime (Q1 2023 – Q4 2025, N = 12) audited with Leave-One-Out Cross-Validation (LOOCV)</p>
           </div>
         </div>
         <div style="overflow-x:auto;">
-          <table id="accuracyTable"></table>
+          <table id="accuracyTable" style="white-space:nowrap;"></table>
         </div>
       </div>
     </section>
@@ -1555,11 +1612,11 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           <div class="card-head">
             <div>
               <h2 class="card-title">15-quarter historical backtest ledger</h2>
-              <p class="card-caption">Official MOTIR quarterly exports and DEXKOUS average FX against actual corporate prints and OLS fitted residuals (KRW trillions)</p>
+              <p class="card-caption" id="backtestSub">Official MOTIR quarterly exports and DEXKOUS average FX against actual corporate prints and FX-KRW OLS fitted values (KRW trillions)</p>
             </div>
           </div>
           <div style="overflow-x:auto; max-height:380px;">
-            <table id="backtestTable"></table>
+            <table id="backtestTable" style="white-space:nowrap;"></table>
           </div>
         </div>
 
@@ -1567,7 +1624,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           <div class="card-head" style="margin-bottom:8px;">
             <div>
               <h2 class="card-title">Official MOTIR release archive</h2>
-              <p class="card-caption">Direct links to www.motir.go.kr & english.motir.go.kr</p>
+              <p class="card-caption">Direct links to www.motir.go.kr &amp; english.motir.go.kr</p>
             </div>
           </div>
           <div class="ledger-list" style="max-height:380px; overflow-y:auto;" id="officialLinks"></div>
@@ -1576,8 +1633,8 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
     </section>
 
     <footer class="footer">
-      <div>Sources: Republic of Korea Ministry of Trade, Industry and Resources (www.motir.go.kr) · Federal Reserve / Bank of Korea DEXKOUS · SK Hynix & Samsung Electronics IR</div>
-      <div><a href="index.html">Return to Q4 Exports & Earnings Forecast</a></div>
+      <div>Sources: Republic of Korea Ministry of Trade, Industry and Resources (www.motir.go.kr) · Federal Reserve / Bank of Korea DEXKOUS · SK Hynix &amp; Samsung Electronics IR</div>
+      <div><a href="index.html">Return to Q4 Exports &amp; Earnings Forecast</a></div>
     </footer>
   </main>
 
@@ -1587,6 +1644,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
     let store = EMBEDDED_STORE;
     let M = null;
     let chartMode = 'scatter';
+    let predictorBasis = 'fx';
     let targetKey = 'skhRev';
     let pointHits = [];
 
@@ -1604,10 +1662,49 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       ['scatter','backtest'].forEach(k => document.getElementById('mode-'+k).classList.toggle('active', k===m));
       drawMainChart();
     }
+    function setBasis(b) {
+      predictorBasis = b;
+      ['fx','usd'].forEach(k => document.getElementById('basis-'+k).classList.toggle('active', k===b));
+      renderBacktestTable();
+      drawMainChart();
+    }
     function setTarget(t) {
       targetKey = t;
       ['skhRev','skhOp','secRev','secOp'].forEach(k => document.getElementById('tgt-'+k).classList.toggle('active', k===t));
       drawMainChart();
+    }
+
+    function renderBacktestTable() {
+      if (!M) return;
+      const hist = store.historicalQuarters;
+      const useFx = predictorBasis === 'fx';
+      const subLabel = useFx ? 'FX-KRW OLS' : 'USD OLS';
+      document.getElementById('backtestSub').textContent =
+        'Official MOTIR quarterly exports and DEXKOUS average FX against actual corporate prints and ' + subLabel + ' fitted values (KRW trillions)';
+
+      const fitSkhRev = useFx ? M.skhRev.fxM.fitted : M.skhRev.ols.fitted;
+      const fitSkhOp  = useFx ? M.skhOp.fxM.fitted  : M.skhOp.ols.fitted;
+      const fitSecRev = useFx ? M.secRev.fxM.fitted : M.secRev.ols.fitted;
+      const fitSecOp  = useFx ? M.secOp.fxM.fitted  : M.secOp.ols.fitted;
+
+      document.getElementById('backtestTable').innerHTML =
+        '<thead><tr><th>Quarter</th><th class="r">MOTIR ($B)</th><th class="r">DEXKOUS</th><th class="r">Exp (KRW T)</th>'
+        + '<th class="r">SKH rev (fit)</th><th class="r">SKH OP (fit)</th>'
+        + '<th class="r">SEC rev (fit)</th><th class="r">SEC OP (fit)</th></tr></thead>'
+        + '<tbody>' + hist.slice().reverse().map((h, ri) => {
+          const i = hist.length - 1 - ri;
+          const expKrwT = (h.krSemiExpUsdB * h.avgUsdKrw) / 1000;
+          return '<tr>'
+            + '<td class="mono" style="font-weight:500;">' + formatQuarterLabel(h.quarter) + '</td>'
+            + '<td class="r mono">$' + h.krSemiExpUsdB.toFixed(2) + 'B</td>'
+            + '<td class="r mono">' + h.avgUsdKrw.toFixed(1) + '</td>'
+            + '<td class="r mono">' + expKrwT.toFixed(2) + 'T</td>'
+            + '<td class="r mono">' + h.skhRev.toFixed(2) + ' <span style="color:var(--text-muted);">(' + fitSkhRev[i].toFixed(1) + ')</span></td>'
+            + '<td class="r mono">' + h.skhOp.toFixed(2) + ' <span style="color:var(--text-muted);">(' + fitSkhOp[i].toFixed(1) + ')</span></td>'
+            + '<td class="r mono">' + h.secDsRev.toFixed(2) + ' <span style="color:var(--text-muted);">(' + fitSecRev[i].toFixed(1) + ')</span></td>'
+            + '<td class="r mono">' + h.secDsOp.toFixed(2) + ' <span style="color:var(--text-muted);">(' + fitSecOp[i].toFixed(1) + ')</span></td>'
+            + '</tr>';
+        }).join('') + '</tbody>';
     }
 
     function renderStaticBlocks() {
@@ -1615,19 +1712,22 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       const srcCode = (latest.source.match(/#\\d+/) || ['#172476'])[0];
       document.getElementById('navStamp').innerHTML = '<span class="stamp-dot"></span><span>MOTIR ' + srcCode + ' · ' + formatYmShort(latest.ym) + '</span>';
 
-      document.getElementById('stSkhR2').textContent = M.skhRev.fxM.r2.toFixed(3);
-      document.getElementById('stSkhMape').textContent = M.skhRev.fxM.mape.toFixed(1) + '% MAPE · ' + M.skhRev.fxM.mae.toFixed(2) + 'T MAE';
-      document.getElementById('stPreR2').textContent = M.skhRev.pre.r2.toFixed(3);
-      document.getElementById('stPreSub').textContent = 'SK Hynix rev · ' + M.secRev.pre.r2.toFixed(3) + ' Samsung rev';
-      document.getElementById('stDirAcc').textContent = M.skhRev.ols.dirAccPct.toFixed(0) + '%';
+      document.getElementById('stSkhR2').textContent = M.skhRev.fxM.r2.toFixed(4);
+      document.getElementById('stSkhMape').textContent = M.skhRev.fxM.mape.toFixed(1) + '% MAPE · ' + M.skhRev.fxM.loocvMape.toFixed(1) + '% LOOCV MAPE';
+      document.getElementById('stPreR2').textContent = M.skhRev.fxPre.r2.toFixed(4);
+      document.getElementById('stPreSub').textContent = 'SKH FX rev · ' + M.skhRev.pre.r2.toFixed(4) + ' USD · ' + M.secRev.pre.r2.toFixed(4) + ' SEC';
+      document.getElementById('stDirAcc').textContent = M.skhRev.fxM.dirAccPct.toFixed(0) + '%';
+      document.getElementById('stDirSub').textContent = M.skhRev.fxM.dirHits + ' of ' + M.skhRev.fxM.dirTotal + ' quarters · slope t = ' + M.skhRev.fxM.tStat.toFixed(1);
 
       const rows = [
         ['SK Hynix revenue (FX-KRW OLS)', 'Full (N=15)', M.skhRev.fxM],
         ['SK Hynix revenue (USD OLS)', 'Full (N=15)', M.skhRev.ols],
+        ['SK Hynix operating profit (FX-KRW OLS)', 'Full (N=15)', M.skhOp.fxM],
         ['SK Hynix operating profit (USD OLS)', 'Full (N=15)', M.skhOp.ols],
         ['Samsung DS revenue (FX-KRW OLS)', 'Full (N=15)', M.secRev.fxM],
         ['Samsung DS operating profit (FX-KRW OLS)', 'Full (N=15)', M.secOp.fxM],
-        ['Combined duopoly revenue (USD OLS)', 'Full (N=15)', M.combRev],
+        ['Combined duopoly revenue (FX-KRW OLS)', 'Full (N=15)', M.combRevFx],
+        ['SK Hynix revenue (FX-KRW OLS)', 'Pre-2026 (N=12)', M.skhRev.fxPre],
         ['SK Hynix revenue (USD OLS)', 'Pre-2026 (N=12)', M.skhRev.pre],
         ['SK Hynix operating profit (USD OLS)', 'Pre-2026 (N=12)', M.skhOp.pre],
         ['Samsung DS revenue (USD OLS)', 'Pre-2026 (N=12)', M.secRev.pre],
@@ -1635,38 +1735,27 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         ['Combined duopoly revenue (USD OLS)', 'Pre-2026 (N=12)', M.combRevPre]
       ];
       document.getElementById('accuracyTable').innerHTML =
-        '<thead><tr><th>Model specification</th><th>Sample</th><th class="r">Pearson r</th><th class="r">R²</th>'
-        + '<th class="r">QoQ Δ r</th><th class="r">Directional</th><th class="r">MAPE</th><th class="r">MAE (KRW T)</th></tr></thead>'
+        '<thead><tr><th>Model specification</th><th>Sample</th><th class="r">R²</th><th class="r">Adj. R²</th>'
+        + '<th class="r">LOOCV R²</th><th class="r">Slope t</th><th class="r">QoQ Δ r</th><th class="r">% QoQ r</th>'
+        + '<th class="r">Directional</th><th class="r">MAPE</th><th class="r">LOOCV MAPE</th><th class="r">MAE (T)</th></tr></thead>'
         + '<tbody>' + rows.map(([name, smp, mod]) =>
           '<tr>'
           + '<td style="font-weight:500;">' + name + '</td>'
           + '<td style="color:var(--text-secondary);">' + smp + '</td>'
-          + '<td class="r mono">' + mod.r.toFixed(4) + '</td>'
           + '<td class="r mono" style="color:var(--text-primary);font-weight:500;">' + mod.r2.toFixed(4) + '</td>'
+          + '<td class="r mono">' + mod.adjR2.toFixed(4) + '</td>'
+          + '<td class="r mono">' + mod.loocvR2.toFixed(4) + '</td>'
+          + '<td class="r mono">' + mod.tStat.toFixed(1) + '</td>'
           + '<td class="r mono">' + mod.qoqR.toFixed(3) + '</td>'
+          + '<td class="r mono">' + (mod.pctQoqR !== null ? mod.pctQoqR.toFixed(3) : '—') + '</td>'
           + '<td class="r mono">' + mod.dirAccPct.toFixed(1) + '% (' + mod.dirHits + '/' + mod.dirTotal + ')</td>'
           + '<td class="r mono">' + (mod.mape !== null ? mod.mape.toFixed(1) + '%' : '—') + '</td>'
+          + '<td class="r mono">' + (mod.loocvMape !== null ? mod.loocvMape.toFixed(1) + '%' : '—') + '</td>'
           + '<td class="r mono">' + mod.mae.toFixed(2) + '</td>'
           + '</tr>'
         ).join('') + '</tbody>';
 
-      const hist = store.historicalQuarters;
-      document.getElementById('backtestTable').innerHTML =
-        '<thead><tr><th>Quarter</th><th class="r">MOTIR ($B)</th><th class="r">DEXKOUS</th>'
-        + '<th class="r">SKH rev (fit)</th><th class="r">SKH OP (fit)</th>'
-        + '<th class="r">SEC rev (fit)</th><th class="r">SEC OP (fit)</th></tr></thead>'
-        + '<tbody>' + hist.slice().reverse().map((h, ri) => {
-          const i = hist.length - 1 - ri;
-          return '<tr>'
-            + '<td class="mono" style="font-weight:500;">' + formatQuarterLabel(h.quarter) + '</td>'
-            + '<td class="r mono">$' + h.krSemiExpUsdB.toFixed(2) + 'B</td>'
-            + '<td class="r mono">' + h.avgUsdKrw.toFixed(1) + '</td>'
-            + '<td class="r mono">' + h.skhRev.toFixed(2) + ' <span style="color:var(--text-muted);">(' + M.skhRev.ols.fitted[i].toFixed(1) + ')</span></td>'
-            + '<td class="r mono">' + h.skhOp.toFixed(2) + ' <span style="color:var(--text-muted);">(' + M.skhOp.ols.fitted[i].toFixed(1) + ')</span></td>'
-            + '<td class="r mono">' + h.secDsRev.toFixed(2) + ' <span style="color:var(--text-muted);">(' + M.secRev.ols.fitted[i].toFixed(1) + ')</span></td>'
-            + '<td class="r mono">' + h.secDsOp.toFixed(2) + ' <span style="color:var(--text-muted);">(' + M.secOp.ols.fitted[i].toFixed(1) + ')</span></td>'
-            + '</tr>';
-        }).join('') + '</tbody>';
+      renderBacktestTable();
 
       document.getElementById('officialLinks').innerHTML = (store.liveFeedLog || []).slice(0, 12).map(f =>
         '<div class="ledger-row" style="align-items:flex-start;">'
@@ -1685,7 +1774,10 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       if (!M) return;
       const meta = TARGET_META[targetKey];
       const modObj = M[meta.mKey];
-      const ols = modObj.ols;
+      const useFx = predictorBasis === 'fx';
+      const spec = useFx ? modObj.fxM : modObj.ols;
+      const purePred = useFx ? modObj.pF : modObj.pO;
+      const specName = useFx ? 'FX-KRW OLS' : 'USD OLS';
       const hist = store.historicalQuarters;
       const cv = document.getElementById('corrCanvas');
       const { ctx, w, h } = setupHiDpi(cv);
@@ -1693,19 +1785,29 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
       ctx.clearRect(0, 0, w, h);
       pointHits = [];
 
-      const pad = { l: 54, r: 24, t: 24, b: 36 };
+      const pad = { l: 54, r: 24, t: 28, b: 36 };
       const pw = w - pad.l - pad.r;
       const ph = h - pad.t - pad.b;
 
       if (chartMode === 'scatter') {
-        document.getElementById('corrChartTitle').textContent = 'Regression scatter: MOTIR exports vs ' + meta.label;
-        document.getElementById('corrChartSub').textContent = 'Slope +' + ols.slope.toFixed(2) + 'T KRW per $1B exports · R² ' + ols.r2.toFixed(4) + ' · QoQ directional ' + ols.dirAccPct.toFixed(1) + '%';
+        document.getElementById('corrChartTitle').textContent =
+          'Regression scatter (' + (useFx ? 'FX-KRW' : 'USD') + '): MOTIR exports vs ' + meta.label;
+        document.getElementById('corrChartSub').textContent = useFx
+          ? 'Slope +' + spec.slope.toFixed(3) + 'T per 1T KRW exports · R² ' + spec.r2.toFixed(4) + ' (LOOCV ' + spec.loocvR2.toFixed(4) + ') · t = ' + spec.tStat.toFixed(1)
+          : 'Slope +' + spec.slope.toFixed(3) + 'T KRW per $1B exports · R² ' + spec.r2.toFixed(4) + ' (LOOCV ' + spec.loocvR2.toFixed(4) + ') · t = ' + spec.tStat.toFixed(1);
 
-        const xs = hist.map(q => q.krSemiExpUsdB);
+        const xs = useFx
+          ? hist.map(q => Number(((q.krSemiExpUsdB * q.avgUsdKrw) / 1000).toFixed(2)))
+          : hist.map(q => q.krSemiExpUsdB);
         const ys = hist.map(q => q[meta.prop]);
-        const fxX = M.selUsd, fxY = modObj.composite.point;
-        const minX = 14, maxX = Math.max(fxX, ...xs) * 1.07;
-        const minY = Math.min(0, ...ys) - 8, maxY = Math.max(fxY, ...ys) * 1.1;
+        const fxX = useFx ? M.selKrw : M.selUsd;
+        const fxY = modObj.composite.point;
+        const pureY = purePred.point;
+
+        const minX = Math.min(...xs) * 0.85;
+        const maxX = Math.max(fxX, ...xs) * 1.07;
+        const minY = Math.min(0, ...ys, modObj.composite.low90, pureY) - 8;
+        const maxY = Math.max(fxY, pureY, modObj.composite.high90, ...ys) * 1.1;
         const xAt = x => pad.l + ((x - minX) / (maxX - minX)) * pw;
         const yAt = y => pad.t + (1 - (y - minY) / (maxY - minY)) * ph;
 
@@ -1719,34 +1821,50 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
 
           const xv = minX + (g/4)*(maxX-minX), x = xAt(xv);
           ctx.textAlign = 'center';
-          ctx.fillText('$' + xv.toFixed(0) + 'B', x, h - 12);
+          ctx.fillText(useFx ? xv.toFixed(0) + 'T' : '$' + xv.toFixed(0) + 'B', x, h - 12);
         }
 
-        // OLS line
+        // OLS line for selected basis
         ctx.save();
         ctx.strokeStyle = pal.accent;
         ctx.setLineDash([5, 4]);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(xAt(minX), yAt(ols.intercept + ols.slope * minX));
-        ctx.lineTo(xAt(maxX), yAt(ols.intercept + ols.slope * maxX));
+        ctx.moveTo(xAt(minX), yAt(spec.intercept + spec.slope * minX));
+        ctx.lineTo(xAt(maxX), yAt(spec.intercept + spec.slope * maxX));
         ctx.stroke();
         ctx.restore();
 
         // Historical points
         hist.forEach((q, i) => {
-          const px = xAt(q.krSemiExpUsdB), py = yAt(q[meta.prop]);
+          const px = xAt(xs[i]), py = yAt(ys[i]);
+          const xStr = useFx ? xs[i].toFixed(2) + 'T KRW' : '$' + xs[i].toFixed(2) + 'B';
           pointHits.push({
             x: px, y: py,
             title: formatQuarterLabel(q.quarter) + ' · Official actual',
-            detail: 'Exports $' + q.krSemiExpUsdB.toFixed(2) + 'B → Actual ' + q[meta.prop].toFixed(2) + 'T (Fit ' + ols.fitted[i].toFixed(2) + 'T)'
+            detail: 'Exports ' + xStr + ' → Actual ' + ys[i].toFixed(2) + 'T (' + specName + ' fit ' + spec.fitted[i].toFixed(2) + 'T)'
           });
           ctx.fillStyle = pal.text;
           ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
         });
 
-        // Forecast Q4 point + 90% vertical whisker
-        const tx = xAt(fxX), ty = yAt(fxY);
+        // Pure single-equation OLS point sitting strictly ON the regression line
+        const tx = xAt(fxX), pyPure = yAt(pureY), ty = yAt(fxY);
+        ctx.save();
+        ctx.fillStyle = pal.bg;
+        ctx.strokeStyle = pal.accentInk;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(tx, pyPure, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        if (Math.abs(pyPure - ty) > 10) {
+          pointHits.push({
+            x: tx, y: pyPure,
+            title: formatQuarterLabel(M.targetQ) + ' · Pure ' + specName + ' point',
+            detail: (useFx ? fxX.toFixed(2) + 'T KRW' : '$' + fxX.toFixed(2) + 'B') + ' → ' + pureY.toFixed(2) + 'T (strictly on ' + specName + ' line)'
+          });
+        }
+
+        // Forecast Q4 Ensemble point + 90% vertical whisker
         ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -1757,20 +1875,27 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = pal.accentInk;
         ctx.textAlign = 'right';
-        ctx.fillText(formatQuarterLabel(M.targetQ) + ' forecast: ' + fxY.toFixed(1) + 'T', tx - 16, Math.max(pad.t + 14, ty - 10));
+        ctx.fillText(formatQuarterLabel(M.targetQ) + ' ensemble: ' + fxY.toFixed(1) + 'T', tx - 16, Math.max(pad.t + 16, Math.min(ty, pyPure) - 10));
         pointHits.push({
           x: tx, y: ty,
-          title: formatQuarterLabel(M.targetQ) + ' · Ensemble forecast',
-          detail: 'Nowcast $' + fxX.toFixed(2) + 'B → ' + fxY.toFixed(2) + 'T (90% PI ' + modObj.composite.low90.toFixed(1) + '–' + modObj.composite.high90.toFixed(1) + 'T)'
+          title: formatQuarterLabel(M.targetQ) + ' · Blended ensemble',
+          detail: 'Ensemble ' + fxY.toFixed(2) + 'T (Pure ' + specName + ' ' + pureY.toFixed(2) + 'T · 90% PI ' + modObj.composite.low90.toFixed(1) + '–' + modObj.composite.high90.toFixed(1) + 'T)'
         });
+
+        // Quiet Top-Left Legend
+        ctx.textAlign = 'left';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('-- ' + specName + ' slope   ○ Pure OLS (' + pureY.toFixed(1) + 'T)   ● Ensemble (' + fxY.toFixed(1) + 'T)', pad.l + 6, pad.t - 8);
       } else {
-        document.getElementById('corrChartTitle').textContent = 'Actual vs export-implied model: ' + meta.label;
-        document.getElementById('corrChartSub').textContent = 'Solid line shows reported earnings; dashed line shows MOTIR export-implied OLS fit across all 15 quarters + ' + formatQuarterLabel(M.targetQ);
+        document.getElementById('corrChartTitle').textContent =
+          'Actual vs ' + specName + ' backtest: ' + meta.label;
+        document.getElementById('corrChartSub').textContent =
+          'Solid line shows reported actuals; dashed grey shows pure ' + specName + ' fit across all 15 quarters + ' + formatQuarterLabel(M.targetQ) + ' (' + purePred.point.toFixed(1) + 'T vs ' + modObj.composite.point.toFixed(1) + 'T ensemble)';
 
         const labels = [...hist.map(q => q.quarter.slice(2)), M.targetQ.slice(2) + ' E'];
         const actuals = hist.map(q => q[meta.prop]);
-        const fitted = [...ols.fitted, modObj.composite.point];
-        const all = [...actuals, ...fitted, modObj.composite.low90, modObj.composite.high90, 0];
+        const fitted = [...spec.fitted, purePred.point];
+        const all = [...actuals, ...fitted, modObj.composite.point, modObj.composite.low90, modObj.composite.high90, 0];
         const minY = Math.min(...all) - 8, maxY = Math.max(...all) * 1.1;
         const xAt = i => pad.l + (i / (labels.length - 1)) * pw;
         const yAt = y => pad.t + (1 - (y - minY) / (maxY - minY)) * ph;
@@ -1791,7 +1916,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           }
         });
 
-        // Dashed Export-Implied Fit Line
+        // Dashed Pure Specification Fit Line (Q1 23 -> Q4 26 pure OLS)
         ctx.save();
         ctx.strokeStyle = pal.seriesMuted;
         ctx.setLineDash([4, 4]);
@@ -1808,7 +1933,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         actuals.forEach((v, i) => { if (i===0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
         ctx.stroke();
 
-        // Connect last actual to Q4 forecast
+        // Connect last actual to Q4 Ensemble forecast
         const li = labels.length - 1;
         ctx.save();
         ctx.strokeStyle = pal.accent;
@@ -1820,7 +1945,15 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         ctx.stroke();
         ctx.restore();
 
-        // 90% PI whisker on forecast
+        // Open ring for Pure OLS Q4 point
+        ctx.save();
+        ctx.fillStyle = pal.bg;
+        ctx.strokeStyle = pal.seriesMuted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(xAt(li), yAt(purePred.point), 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // 90% PI whisker on Ensemble forecast
         ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -1835,7 +1968,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
           pointHits.push({
             x: px, y: py,
             title: formatQuarterLabel(hist[i].quarter),
-            detail: 'Actual ' + v.toFixed(2) + 'T · Export-implied ' + ols.fitted[i].toFixed(2) + 'T (Δ ' + (v - ols.fitted[i] >= 0 ? '+' : '') + (v - ols.fitted[i]).toFixed(2) + 'T)'
+            detail: 'Actual ' + v.toFixed(2) + 'T · ' + specName + ' fit ' + spec.fitted[i].toFixed(2) + 'T (Δ ' + (v - spec.fitted[i] >= 0 ? '+' : '') + (v - spec.fitted[i]).toFixed(2) + 'T)'
           });
         });
         ctx.fillStyle = pal.accent;
@@ -1843,13 +1976,13 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         pointHits.push({
           x: xAt(li), y: yAt(modObj.composite.point),
           title: formatQuarterLabel(M.targetQ) + ' forecast',
-          detail: modObj.composite.point.toFixed(2) + 'T (90% PI ' + modObj.composite.low90.toFixed(1) + '–' + modObj.composite.high90.toFixed(1) + 'T)'
+          detail: 'Ensemble ' + modObj.composite.point.toFixed(2) + 'T · Pure ' + specName + ' ' + purePred.point.toFixed(2) + 'T (90% PI ' + modObj.composite.low90.toFixed(1) + '–' + modObj.composite.high90.toFixed(1) + 'T)'
         });
 
         // Quiet Legend
         ctx.textAlign = 'left';
-        ctx.fillStyle = pal.accentInk; ctx.fillText('— Reported actual', pad.l + 8, pad.t + 12);
-        ctx.fillStyle = pal.muted; ctx.fillText('-- Export-implied OLS fit', pad.l + 150, pad.t + 12);
+        ctx.fillStyle = pal.accentInk; ctx.fillText('— Reported actual & ensemble', pad.l + 6, pad.t - 8);
+        ctx.fillStyle = pal.muted; ctx.fillText('-- Pure ' + specName + ' fit', pad.l + 225, pad.t - 8);
       }
     }
 

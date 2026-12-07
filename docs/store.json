@@ -1,16 +1,16 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-06T08:38:41.973Z",
+    "lastSyncUtc": "2026-12-07T04:30:49.432Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1343.12,
     "qtdUsdKrw": 1339.2,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (2026-11-23, QTD N=36d)",
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-11-23, QTD N=36d)",
     "fxUpdatedUtc": "2026-11-23",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
       "nand_128gb_usd": 28.2,
-      "source": "MOTIR Official Release #172476 (2026-12-01)"
+      "source": "MOTIR Official e-Gov Release #172476 (2026-12-01)"
     },
     "autoSyncMinutes": 30
   },
@@ -310,13 +310,6 @@
   ],
   "liveFeedLog": [
     {
-      "source": "MOTIR Official e-Gov (EN)",
-      "title": "Korea Expands Its Retail Presence and Consumer Goods Exports in Mongolia (#2823)",
-      "pubDate": "2026-12-03",
-      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2823/view",
-      "type": "motir-en-monthly"
-    },
-    {
       "source": "MOTIR Official e-Gov (KR)",
       "title": "2026년 11월 수출입 동향 (#172476)",
       "pubDate": "2026-12-01",
@@ -448,6 +441,13 @@
       "pubDate": "2026-03-12",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171585/view",
       "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 2월 수출입 동향 (#171550)",
+      "pubDate": "2026-03-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171550/view",
+      "type": "motir-kr-monthly"
     }
   ],
   "wedgeSettings": {
