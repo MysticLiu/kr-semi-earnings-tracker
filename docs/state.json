@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-08T11:43:54.542Z",
+  "generatedAtUtc": "2026-12-09T12:28:10.760Z",
   "meta": {
-    "lastSyncUtc": "2026-12-08T11:43:54.485Z",
+    "lastSyncUtc": "2026-12-09T12:28:10.704Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1343.12,
-    "qtdUsdKrw": 1339.2,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-11-23, QTD N=36d)",
-    "fxUpdatedUtc": "2026-11-23",
+    "liveUsdKrw": 1317.46,
+    "qtdUsdKrw": 1337.53,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-04, QTD N=44d)",
+    "fxUpdatedUtc": "2026-12-04",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
@@ -14,7 +14,7 @@
       "source": "MOTIR Official e-Gov Release #172476 (2026-12-01)"
     },
     "autoSyncMinutes": 30,
-    "activePricingFx": 1339.2
+    "activePricingFx": 1337.53
   },
   "wedgesUsed": {
     "decSeasonalityMomPct": 6.5,
@@ -143,7 +143,7 @@
       "bull": 192.41
     },
     "selectedExportUsdB": 186.49,
-    "selectedExportKrwT": 249.75,
+    "selectedExportKrwT": 249.44,
     "prevQuarterExportUsdB": 147.96,
     "qoqExportGrowthPct": 26,
     "yoyExportGrowthPct": 247.2,
@@ -189,12 +189,12 @@
       "grade": "A (Pure-Play Memory Benchmark)",
       "revenue": {
         "composite": {
-          "point": 132.21,
-          "halfBand": 6.48,
-          "low90": 125.73,
+          "point": 132.15,
+          "halfBand": 6.54,
+          "low90": 125.61,
           "high90": 138.69,
-          "qoqPct": 26.4,
-          "yoyPct": 302.7,
+          "qoqPct": 26.3,
+          "yoyPct": 302.5,
           "prevActual": 104.62,
           "yoyActual": 32.83
         },
@@ -243,9 +243,9 @@
             "intercept": -11.6158
           },
           "fxKrw": {
-            "point": 123.99,
-            "low90": 121.31,
-            "high90": 126.67,
+            "point": 123.83,
+            "low90": 121.15,
+            "high90": 126.51,
             "predSe": 1.51,
             "halfWidth": 2.68,
             "n": 15,
@@ -389,15 +389,15 @@
       },
       "operatingProfit": {
         "composite": {
-          "point": 108.06,
-          "halfBand": 6.36,
-          "low90": 101.7,
-          "high90": 114.42,
-          "qoqPct": 29.7,
-          "yoyPct": 463.7,
+          "point": 108.01,
+          "halfBand": 6.42,
+          "low90": 101.59,
+          "high90": 114.43,
+          "qoqPct": 29.6,
+          "yoyPct": 463.4,
           "prevActual": 83.33,
           "yoyActual": 19.17,
-          "costStructureOp": 107.97
+          "costStructureOp": 107.92
         },
         "models": {
           "olsUsd": {
@@ -444,9 +444,9 @@
             "intercept": -17.907
           },
           "fxKrw": {
-            "point": 100.03,
-            "low90": 96.74,
-            "high90": 103.32,
+            "point": 99.88,
+            "low90": 96.59,
+            "high90": 103.17,
             "predSe": 1.86,
             "halfWidth": 3.29,
             "n": 15,
@@ -596,12 +596,12 @@
       "grade": "B+ (Memory + Foundry/System LSI)",
       "revenue": {
         "composite": {
-          "point": 190.25,
-          "halfBand": 14.58,
-          "low90": 175.67,
-          "high90": 204.83,
+          "point": 190.16,
+          "halfBand": 14.63,
+          "low90": 175.53,
+          "high90": 204.79,
           "qoqPct": 29.3,
-          "yoyPct": 332.4,
+          "yoyPct": 332.2,
           "prevActual": 147.1,
           "yoyActual": 44
         },
@@ -650,11 +650,11 @@
             "intercept": -4.2711
           },
           "fxKrw": {
-            "point": 181.36,
-            "low90": 171.78,
-            "high90": 190.94,
+            "point": 181.12,
+            "low90": 171.55,
+            "high90": 190.69,
             "predSe": 5.41,
-            "halfWidth": 9.58,
+            "halfWidth": 9.57,
             "n": 15,
             "r": 0.9957,
             "r2": 0.9914,
@@ -796,15 +796,15 @@
       },
       "operatingProfit": {
         "composite": {
-          "point": 141.53,
-          "halfBand": 16.06,
-          "low90": 125.47,
-          "high90": 157.59,
-          "qoqPct": 32.9,
-          "yoyPct": 763,
+          "point": 141.44,
+          "halfBand": 16.09,
+          "low90": 125.35,
+          "high90": 157.53,
+          "qoqPct": 32.8,
+          "yoyPct": 762.4,
           "prevActual": 106.5,
           "yoyActual": 16.4,
-          "costStructureOp": 141.9
+          "costStructureOp": 141.82
         },
         "models": {
           "olsUsd": {
@@ -851,11 +851,11 @@
             "intercept": -17.2508
           },
           "fxKrw": {
-            "point": 135.33,
-            "low90": 122.64,
-            "high90": 148.01,
+            "point": 135.12,
+            "low90": 122.45,
+            "high90": 147.8,
             "predSe": 7.16,
-            "halfWidth": 12.68,
+            "halfWidth": 12.67,
             "n": 15,
             "r": 0.9898,
             "r2": 0.9796,
@@ -1006,8 +1006,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 60,
-      "statusLabel": "In 3d"
+      "hoursAway": 36,
+      "statusLabel": "In 2d"
     },
     {
       "dateIso": "2026-12-15",
@@ -1015,8 +1015,8 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Nov 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 158,
-      "statusLabel": "In 7d"
+      "hoursAway": 134,
+      "statusLabel": "In 6d"
     },
     {
       "dateIso": "2026-12-21",
@@ -1024,8 +1024,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 300,
-      "statusLabel": "In 13d"
+      "hoursAway": 276,
+      "statusLabel": "In 12d"
     },
     {
       "dateIso": "2027-01-01",
@@ -1033,8 +1033,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 564,
-      "statusLabel": "In 24d"
+      "hoursAway": 540,
+      "statusLabel": "In 23d"
     },
     {
       "dateIso": "2027-01-11",
@@ -1042,8 +1042,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 804,
-      "statusLabel": "In 34d"
+      "hoursAway": 780,
+      "statusLabel": "In 33d"
     }
   ],
   "historicalQuarters": [
@@ -1342,6 +1342,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "With Exports at $1 Trillion, Korea Sets Out Trade Vision for Shared Growth (#2827)",
+      "pubDate": "2026-12-04",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2827/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "MOTIR Official e-Gov (KR)",
       "title": "2026년 11월 수출입 동향 (#172476)",
       "pubDate": "2026-12-01",
@@ -1473,13 +1480,6 @@
       "pubDate": "2026-03-12",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171585/view",
       "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 2월 수출입 동향 (#171550)",
-      "pubDate": "2026-03-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171550/view",
-      "type": "motir-kr-monthly"
     }
   ]
 }

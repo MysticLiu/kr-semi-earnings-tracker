@@ -1,11 +1,11 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-08T11:43:54.485Z",
+    "lastSyncUtc": "2026-12-09T12:28:10.704Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1343.12,
-    "qtdUsdKrw": 1339.2,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-11-23, QTD N=36d)",
-    "fxUpdatedUtc": "2026-11-23",
+    "liveUsdKrw": 1317.46,
+    "qtdUsdKrw": 1337.53,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-04, QTD N=44d)",
+    "fxUpdatedUtc": "2026-12-04",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
@@ -310,6 +310,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "With Exports at $1 Trillion, Korea Sets Out Trade Vision for Shared Growth (#2827)",
+      "pubDate": "2026-12-04",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2827/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "MOTIR Official e-Gov (KR)",
       "title": "2026년 11월 수출입 동향 (#172476)",
       "pubDate": "2026-12-01",
@@ -441,13 +448,6 @@
       "pubDate": "2026-03-12",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171585/view",
       "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 2월 수출입 동향 (#171550)",
-      "pubDate": "2026-03-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171550/view",
-      "type": "motir-kr-monthly"
     }
   ],
   "wedgeSettings": {
