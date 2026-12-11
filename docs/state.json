@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-11T16:11:55.750Z",
+  "generatedAtUtc": "2026-12-11T22:57:53.874Z",
   "meta": {
-    "lastSyncUtc": "2026-12-11T16:11:55.693Z",
+    "lastSyncUtc": "2026-12-11T22:57:53.831Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1317.46,
     "qtdUsdKrw": 1337.53,
@@ -1001,21 +1001,12 @@
   },
   "upcomingSchedule": [
     {
-      "dateIso": "2026-12-11",
-      "agency": "Korea Customs (KCS)",
-      "kind": "1–10 Day Preliminary Customs",
-      "covers": "Dec 2026 Days 1–10",
-      "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": -16,
-      "statusLabel": "DROPPED TODAY / LIVE"
-    },
-    {
       "dateIso": "2026-12-15",
       "agency": "MSIT / MOTIR",
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Nov 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 82,
+      "hoursAway": 75,
       "statusLabel": "In 4d"
     },
     {
@@ -1024,7 +1015,7 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 224,
+      "hoursAway": 217,
       "statusLabel": "In 10d"
     },
     {
@@ -1033,7 +1024,7 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 488,
+      "hoursAway": 481,
       "statusLabel": "In 21d"
     },
     {
@@ -1042,8 +1033,17 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 728,
+      "hoursAway": 721,
       "statusLabel": "In 31d"
+    },
+    {
+      "dateIso": "2027-01-15",
+      "agency": "MSIT / MOTIR",
+      "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
+      "covers": "Dec 2026 Memory Sub-Segments",
+      "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
+      "hoursAway": 819,
+      "statusLabel": "In 35d"
     }
   ],
   "historicalQuarters": [
