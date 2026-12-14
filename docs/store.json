@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-13T14:15:45.263Z",
+    "lastSyncUtc": "2026-12-14T15:23:58.678Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1317.46,
     "qtdUsdKrw": 1337.53,
@@ -310,6 +310,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 11월 정보통신산업(ICT) 수출입 동향 (#172539)",
+      "pubDate": "2026-12-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172539/view",
+      "type": "motir-kr-ict"
+    },
+    {
       "source": "MOTIR Official e-Gov (EN)",
       "title": "With Exports at $1 Trillion, Korea Sets Out Trade Vision for Shared Growth (#2827)",
       "pubDate": "2026-12-04",
@@ -441,13 +448,6 @@
       "pubDate": "2026-03-12",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171585/view",
       "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 2월 수출입 동향 (#171550)",
-      "pubDate": "2026-03-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171550/view",
-      "type": "motir-kr-monthly"
     }
   ],
   "wedgeSettings": {
