@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -139,15 +140,22 @@ async function scrapeOfficialMotirKorean() {
               }
             }
 
-            if (!isIct && !latestContractPrices) {
-              const ddr5Match = vTxt.match(/\(DDR5\s*16Gb\)(?:\s*[\d.]+\s*->)+\s*(\d+(?:\.\d+)?)/i);
-              const nandMatch = vTxt.match(/\(NAND\s*128Gb\)(?:\s*[\d.]+\s*->)+\s*(\d+(?:\.\d+)?)/i);
-              if (ddr5Match || nandMatch) {
+            if (!latestContractPrices) {
+              const ddr5Line = vTxt.match(/(?:\(DDR5\s*16Gb\)|D\s*램\s*\(\s*16Gb\s*\)\s*단가\s*추이[^:]*:)([\s\S]{0,120}?)(?=\(NAND|낸드|\*\*|$)/i);
+              const nandLine = vTxt.match(/(?:\(NAND\s*128Gb\)|낸드\s*\(\s*128Gb\s*\)\s*단가\s*추이[^:]*:)([\s\S]{0,120}?)(?=\*\*|※|○|$)/i);
+              const lastArrowNum = seg => {
+                if (!seg) return null;
+                const hits = [...seg.matchAll(/(?:->|&rarr;)\s*(?:\([^)]*\)\s*)?(\d+(?:\.\d+)?)/g)];
+                return hits.length > 0 ? parseFloat(hits[hits.length - 1][1]) : null;
+              };
+              const ddr5Val = lastArrowNum(ddr5Line?.[1]);
+              const nandVal = lastArrowNum(nandLine?.[1]);
+              if (ddr5Val || nandVal) {
                 latestContractPrices = {
                   ym,
-                  ddr5_16gb_usd: ddr5Match ? parseFloat(ddr5Match[1]) : null,
-                  nand_128gb_usd: nandMatch ? parseFloat(nandMatch[1]) : null,
-                  source: `MOTIR Official e-Gov Release #${id} (${regDate})`
+                  ddr5_16gb_usd: ddr5Val,
+                  nand_128gb_usd: nandVal,
+                  source: `${isIct ? 'MOTIR/MSIT ICT' : 'MOTIR Official'} e-Gov Release #${id} (${regDate})`
                 };
               }
             }
@@ -262,7 +270,158 @@ async function scrapeOfficialMotirEnglish() {
 }
 
 /**
- * 3. OFFICIAL SOURCE #3: Federal Reserve / Bank of Korea Official DEXKOUS Daily FX Series
+ * Zero-dependency ZIP/HWPX XML text extractor for official Korean government press attachments (.hwpx)
+ */
+function extractHwpxText(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return '';
+  const cdCount = buf.readUInt16LE(eocd + 10);
+  let pos = buf.readUInt32LE(eocd + 16);
+  let out = '';
+
+  for (let i = 0; i < cdCount; i++) {
+    if (pos + 46 > buf.length || buf.readUInt32LE(pos) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(pos + 10);
+    const compSize = buf.readUInt32LE(pos + 20);
+    const nameLen = buf.readUInt16LE(pos + 28);
+    const extraLen = buf.readUInt16LE(pos + 30);
+    const commentLen = buf.readUInt16LE(pos + 32);
+    const localOffset = buf.readUInt32LE(pos + 42);
+    const name = buf.toString('utf8', pos + 46, pos + 46 + nameLen);
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    if (/^Contents\/section\d+\.xml$/i.test(name)) {
+      const lNameLen = buf.readUInt16LE(localOffset + 26);
+      const lExtraLen = buf.readUInt16LE(localOffset + 28);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const slice = buf.subarray(dataStart, dataStart + compSize);
+      const rawXml = method === 8 ? zlib.inflateRawSync(slice).toString('utf8') : slice.toString('utf8');
+      out += ' ' + rawXml.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+  return out.trim();
+}
+
+/**
+ * 3. OFFICIAL SOURCE #3: Korea Customs Service (관세청) 1–10d & 1–20d Preliminary Drops
+ *    via Republic of Korea Official Policy Briefing Portal (https://www.korea.kr)
+ *    - Scrapes official KCS "1일 ~ 10일" (11th) & "1일 ~ 20일" (21st) HWPX releases directly.
+ *    - Also logs KCS "월간 수출입 현황 [확정치]" (15th) into the official release archive.
+ */
+async function scrapeOfficialKcsViaKoreaKr() {
+  const discoveredPrelims = [];
+  const feedItems = [];
+
+  try {
+    const listUrl = 'https://www.korea.kr/briefing/pressReleaseList.do?pageIndex=1&srchWord=' + encodeURIComponent('수출입 현황');
+    const html = await fetchWithTimeout(listUrl, 9000);
+    const links = [...html.matchAll(/href="(\/briefing\/pressReleaseView\.do\?newsId=(\d+)[^"]*)"[\s\S]{0,260}?<strong[^>]*>([\s\S]*?)<\/strong>/gi)];
+
+    for (const l of links) {
+      const newsId = l[2];
+      const title = stripHtml(l[3]);
+      const viewUrl = `https://www.korea.kr/briefing/pressReleaseView.do?newsId=${newsId}`;
+
+      const prelimMatch = title.match(/(202\d)년\s*(\d{1,2})월\s*1일?\s*[~∼-]\s*(?:\d{1,2}월\s*)?(10|20)일\s*수출입\s*현황/);
+      const isFinalMonthly = /202\d년\s*\d{1,2}월\s*월간\s*수출입\s*현황\s*\[확정치\]/.test(title);
+
+      if (!prelimMatch && !isFinalMonthly) continue;
+
+      try {
+        const vHtml = await fetchWithTimeout(viewUrl, 8500);
+        const dtHit = vHtml.match(/(202\d)\.(\d{2})\.(\d{2})/);
+        const pubDate = dtHit ? `${dtHit[1]}-${dtHit[2]}-${dtHit[3]}` : new Date().toISOString().slice(0, 10);
+
+        feedItems.push({
+          source: 'Korea Customs Service via korea.kr (KR)',
+          title: `${title} (#${newsId})`,
+          pubDate,
+          url: viewUrl,
+          type: prelimMatch ? `kcs-${prelimMatch[3]}d` : 'kcs-final-monthly'
+        });
+
+        if (prelimMatch) {
+          const yr = prelimMatch[1];
+          const mo = String(parseInt(prelimMatch[2], 10)).padStart(2, '0');
+          const dayEnd = prelimMatch[3];
+          const ym = `${yr}-${mo}`;
+
+          const hwpxHit = vHtml.match(/href="(\/common\/download\.do\?fileId=(\d+)&amp;tblKey=GMN)"[^>]*>[\s\S]{0,200}?\.hwpx/i);
+          if (hwpxHit) {
+            const dlUrl = 'https://www.korea.kr' + hwpxHit[1].replace(/&amp;/g, '&');
+            const ac = new AbortController();
+            const timer = setTimeout(() => ac.abort(), 9000);
+            try {
+              const res = await fetch(dlUrl, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+              if (res.ok) {
+                const txt = extractHwpxText(Buffer.from(await res.arrayBuffer()));
+                // Extract exact million-USD semiconductor figure from attached KCS table: "주요품목 금액 증감률 반도체 18,123 243.8"
+                const tblHit = txt.match(/주요품목\s*금액\s*증감률[\s\S]{0,120}?반도체\s+([\d,]+)\s+([△+-]?\d+(?:\.\d+)?)/);
+                const sumSemiHit = txt.match(/반도체\s*\(\s*([\d,]+(?:\.\d+)?)\s*억\s*달러\s*\)/);
+                const sumYoyHit = txt.match(/전년동기대비\s*반도체\s*\(\s*([△+-]?\d+(?:\.\d+)?)\s*%\s*\)/);
+                const shareHit = txt.match(/반도체\s*수출\s*비중은\s*(\d+(?:\.\d+)?)\s*%/);
+                const totHit = txt.match(/동기간\s*수출은\s*([\d,]+(?:\.\d+)?)\s*억\s*달러\s*로\s*전년동기대비\s*([△+-]?\d+(?:\.\d+)?)\s*%/);
+                const wdHit = txt.match(/조업일수\s*\[\s*\([^)]+\)\s*([\d.]+)\s*일\s*,\s*\([^)]+\)\s*([\d.]+)\s*일\s*\]/);
+
+                let semiUsdB = null;
+                let semiYoyPct = null;
+                if (tblHit) {
+                  semiUsdB = Number((parseFloat(tblHit[1].replace(/,/g, '')) / 1000.0).toFixed(2));
+                  const rSign = tblHit[2];
+                  semiYoyPct = rSign.startsWith('△') || rSign.startsWith('-')
+                    ? -parseFloat(rSign.replace(/[△+-]/g, ''))
+                    : parseFloat(rSign.replace(/[+]/g, ''));
+                } else if (sumSemiHit && sumYoyHit) {
+                  semiUsdB = Number((parseFloat(sumSemiHit[1].replace(/,/g, '')) / 10.0).toFixed(2));
+                  const rSign = sumYoyHit[1];
+                  semiYoyPct = rSign.startsWith('△') || rSign.startsWith('-')
+                    ? -parseFloat(rSign.replace(/[△+-]/g, ''))
+                    : parseFloat(rSign.replace(/[+]/g, ''));
+                }
+
+                if (semiUsdB !== null && semiYoyPct !== null) {
+                  const semiSharePct = shareHit ? parseFloat(shareHit[1]) : null;
+                  const totalUsdB = totHit ? Number((parseFloat(totHit[1].replace(/,/g, '')) / 10.0).toFixed(2)) : null;
+                  const workDaysCurr = wdHit ? parseFloat(wdHit[2]) : null;
+                  const workDaysPrev = wdHit ? parseFloat(wdHit[1]) : null;
+
+                  discoveredPrelims.push({
+                    period: `${ym} (1–${dayEnd} Days Official KCS)`,
+                    ym,
+                    window: `${dayEnd}d`,
+                    semiUsdB,
+                    semiYoyPct,
+                    semiSharePct,
+                    totalUsdB,
+                    workDaysCurr,
+                    workDaysPrev,
+                    url: viewUrl,
+                    headline: `KCS #${newsId} (${ym} Days 1–${dayEnd}): Semi $${semiUsdB.toFixed(2)}B (${semiYoyPct >= 0 ? '+' : ''}${semiYoyPct.toFixed(1)}% YoY${semiSharePct ? `, ${semiSharePct.toFixed(1)}% share` : ''})`,
+                    pubDate
+                  });
+                }
+              }
+            } finally {
+              clearTimeout(timer);
+            }
+          }
+        }
+      } catch {
+        // Ignore single KCS article timeout
+      }
+    }
+  } catch {
+    // Ignore transient korea.kr outage
+  }
+
+  return { discoveredPrelims, feedItems };
+}
+
+/**
+ * 4. OFFICIAL SOURCE #4: Federal Reserve / Bank of Korea Official DEXKOUS Daily FX Series
  */
 async function fetchOfficialDexkousFx(targetQuarter) {
   try {
@@ -303,9 +462,10 @@ export async function syncLiveExportData() {
   const raw = await fs.readFile(STORE_PATH, 'utf8');
   const store = JSON.parse(raw);
 
-  const [krGovRes, enGovRes] = await Promise.all([
+  const [krGovRes, enGovRes, kcsGovRes] = await Promise.all([
     scrapeOfficialMotirKorean(),
-    scrapeOfficialMotirEnglish()
+    scrapeOfficialMotirEnglish(),
+    scrapeOfficialKcsViaKoreaKr()
   ]);
 
   let newDropsCount = 0;
@@ -344,7 +504,7 @@ export async function syncLiveExportData() {
   }
   store.monthlyExports.sort((a, b) => a.ym.localeCompare(b.ym));
 
-  for (const p of krGovRes.discoveredPrelims) {
+  for (const p of [...kcsGovRes.discoveredPrelims, ...krGovRes.discoveredPrelims]) {
     const idx = store.preliminaryDrops.findIndex(x => x.ym === p.ym && x.window === p.window);
     if (idx === -1) {
       store.preliminaryDrops.push(p);
@@ -353,6 +513,7 @@ export async function syncLiveExportData() {
       store.preliminaryDrops[idx] = p;
     }
   }
+  store.preliminaryDrops.sort((a, b) => (b.ym + b.window).localeCompare(a.ym + a.window));
 
   if (krGovRes.latestContractPrices) {
     store.meta.latestContractPrices = krGovRes.latestContractPrices;
@@ -380,7 +541,7 @@ export async function syncLiveExportData() {
   }
   store.meta.lastSyncUtc = new Date().toISOString();
 
-  const allFeeds = [...krGovRes.feedItems, ...enGovRes.feedItems];
+  const allFeeds = [...krGovRes.feedItems, ...enGovRes.feedItems, ...kcsGovRes.feedItems];
   const seen = new Set();
   const deduped = [];
   for (const f of allFeeds) {
@@ -398,6 +559,7 @@ export async function syncLiveExportData() {
     newDropsCount,
     enMonthsParsed: enGovRes.discoveredMonths.map(m => `${m.ym}:$${m.semiUsdB}B`),
     krMonthsParsed: krPrimary.map(m => `${m.ym}:$${m.semiUsdB}B`),
+    kcsPrelimsParsed: kcsGovRes.discoveredPrelims.map(p => `${p.ym} (${p.window}): $${p.semiUsdB}B (${p.semiYoyPct >= 0 ? '+' : ''}${p.semiYoyPct}% YoY)`),
     liveUsdKrw: store.meta.liveUsdKrw,
     qtdUsdKrw: store.meta.qtdUsdKrw,
     latestContractPrices: store.meta.latestContractPrices,

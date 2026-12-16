@@ -1,16 +1,16 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-16T01:58:54.244Z",
+    "lastSyncUtc": "2026-12-16T04:08:14.218Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1317.46,
-    "qtdUsdKrw": 1337.53,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-04, QTD N=44d)",
-    "fxUpdatedUtc": "2026-12-04",
+    "liveUsdKrw": 1325.28,
+    "qtdUsdKrw": 1335.88,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-11, QTD N=49d)",
+    "fxUpdatedUtc": "2026-12-11",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
-      "nand_128gb_usd": 28.2,
-      "source": "MOTIR Official e-Gov Release #172476 (2026-12-01)"
+      "nand_128gb_usd": 28.17,
+      "source": "MOTIR/MSIT ICT e-Gov Release #172539 (2026-12-14)"
     },
     "autoSyncMinutes": 30
   },
@@ -284,12 +284,40 @@
   ],
   "preliminaryDrops": [
     {
+      "period": "2026-12 (1–10 Days Official KCS)",
+      "ym": "2026-12",
+      "window": "10d",
+      "semiUsdB": 18.12,
+      "semiYoyPct": 243.8,
+      "semiSharePct": 48.1,
+      "totalUsdB": 37.7,
+      "workDaysCurr": 8.5,
+      "workDaysPrev": 8.5,
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793319",
+      "headline": "KCS #156793319 (2026-12 Days 1–10): Semi $18.12B (+243.8% YoY, 48.1% share)",
+      "pubDate": "2026-12-11"
+    },
+    {
       "period": "2026-11 (1–25 Days Official Customs)",
       "ym": "2026-11",
       "window": "25d",
       "semiYoyPct": 352,
       "headline": "MOTIR #172476 (2026-11 Days 1–25 Customs): China Semi $18.30B (+352% YoY), US Semi $10.10B (+795% YoY)",
       "pubDate": "2026-12-01"
+    },
+    {
+      "period": "2026-11 (1–20 Days Official KCS)",
+      "ym": "2026-11",
+      "window": "20d",
+      "semiUsdB": 38.47,
+      "semiYoyPct": 294.4,
+      "semiSharePct": 49.7,
+      "totalUsdB": 77.4,
+      "workDaysCurr": 16,
+      "workDaysPrev": 15.5,
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790280",
+      "headline": "KCS #156790280 (2026-11 Days 1–20): Semi $38.47B (+294.4% YoY, 49.7% share)",
+      "pubDate": "2026-11-23"
     },
     {
       "period": "2026-10 (1–25 Days Official Customs)",
@@ -310,6 +338,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "Korea Customs Service via korea.kr (KR)",
+      "title": "2026년 11월 월간 수출입 현황 [확정치] (#156793762)",
+      "pubDate": "2026-12-15",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793762",
+      "type": "kcs-final-monthly"
+    },
+    {
       "source": "MOTIR/MSIT Official e-Gov (KR)",
       "title": "2026년 11월 정보통신산업(ICT) 수출입 동향 (#172539)",
       "pubDate": "2026-12-14",
@@ -322,6 +357,13 @@
       "pubDate": "2026-12-14",
       "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2835/view",
       "type": "motir-en-ict"
+    },
+    {
+      "source": "Korea Customs Service via korea.kr (KR)",
+      "title": "2026년 12월 1일 ~ 12월 10일 수출입 현황 [잠정치] (#156793319)",
+      "pubDate": "2026-12-11",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793319",
+      "type": "kcs-10d"
     },
     {
       "source": "MOTIR Official e-Gov (EN)",
@@ -343,6 +385,13 @@
       "pubDate": "2026-12-01",
       "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2816/view",
       "type": "motir-en-monthly"
+    },
+    {
+      "source": "Korea Customs Service via korea.kr (KR)",
+      "title": "2026년 11월 1일 ~ 11월 20일 수출입 현황 [잠정치] (#156790280)",
+      "pubDate": "2026-11-23",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790280",
+      "type": "kcs-20d"
     },
     {
       "source": "MOTIR/MSIT Official e-Gov (KR)",
@@ -427,27 +476,6 @@
       "pubDate": "2026-05-14",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171830/view",
       "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 4월 수출입 동향 (#171795)",
-      "pubDate": "2026-05-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171795/view",
-      "type": "motir-kr-monthly"
-    },
-    {
-      "source": "MOTIR/MSIT Official e-Gov (KR)",
-      "title": "2026년 3월 정보통신산업(ICT) 수출입 동향 (#171725)",
-      "pubDate": "2026-04-14",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171725/view",
-      "type": "motir-kr-ict"
-    },
-    {
-      "source": "MOTIR Official e-Gov (KR)",
-      "title": "2026년 3월 수출입 동향 (#171670)",
-      "pubDate": "2026-04-01",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171670/view",
-      "type": "motir-kr-monthly"
     }
   ],
   "wedgeSettings": {

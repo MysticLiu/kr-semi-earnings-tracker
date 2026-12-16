@@ -765,6 +765,12 @@ const SHARED_ENGINE_JS = `
     const yr = targetQ.slice(0,4), qn = parseInt(targetQ.slice(5),10);
     const qMonths = [0,1,2].map(o => yr + '-' + String((qn-1)*3 + 1 + o).padStart(2,'0'));
     const mMap = new Map(store.monthlyExports.map(m => [m.ym, m]));
+    const prelimMap = new Map();
+    const winRank = x => parseInt(String(x || '0'), 10) || 0;
+    for (const p of (store.preliminaryDrops || [])) {
+      const prev = prelimMap.get(p.ym);
+      if (!prev || winRank(p.window) >= winRank(prev.window)) prelimMap.set(p.ym, p);
+    }
     let lastSemi = store.monthlyExports.length ? store.monthlyExports[store.monthlyExports.length-1].semiUsdB : lastH.krSemiExpUsdB/3;
     let lockedB=0, lockedCnt=0, cons=0, base=0, bull=0;
 
@@ -780,7 +786,8 @@ const SHARED_ENGINE_JS = `
       const bV = Number((lastSemi*(1+seas/100)).toFixed(2));
       const uV = Number((lastSemi*(1+bullMom/100)).toFixed(2));
       lastSemi = bV; cons += cV; base += bV; bull += uV;
-      return { ym, status: 'projected', semiUsdB: bV, source: 'Projected (' + (seas>=0?'+':'') + seas.toFixed(1) + '% MoM)', conservative: cV, base: bV, bull: uV };
+      const prelim = prelimMap.get(ym) || null;
+      return { ym, status: prelim ? ('prelim-' + prelim.window) : 'projected', prelim, semiUsdB: bV, source: 'Projected (' + (seas>=0?'+':'') + seas.toFixed(1) + '% MoM)', conservative: cV, base: bV, bull: uV };
     });
 
     const selUsd = Number((scenario==='conservative' ? cons : scenario==='bull' ? bull : base).toFixed(2));
@@ -1106,8 +1113,8 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
                 <input type="range" id="rngSeas" min="-10" max="22" step="0.5" value="6.5" oninput="recompute()" />
               </div>
               <div class="slider-row">
-                <div class="slider-head"><span>Quarter avg USD/KRW</span><strong class="mono" id="lblFx">1,339</strong></div>
-                <input type="range" id="rngFx" min="1150" max="1550" step="1" value="1339" oninput="recompute()" />
+                <div class="slider-head"><span>Quarter avg USD/KRW</span><strong class="mono" id="lblFx">1,335.9</strong></div>
+                <input type="range" id="rngFx" min="1150" max="1550" step="0.01" value="1335.88" oninput="recompute()" />
               </div>
               <div class="slider-row">
                 <div class="slider-head"><span>SK Hynix HBM mix boost</span><strong class="mono" id="lblSkh">+1.5%</strong></div>
@@ -1176,7 +1183,7 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
     function resetSliders() {
       const w = store.wedgeSettings || {};
       document.getElementById('rngSeas').value = w.decSeasonalityMomPct ?? 6.5;
-      document.getElementById('rngFx').value = Math.round(store.meta.qtdUsdKrw || store.meta.liveUsdKrw || 1339);
+      document.getElementById('rngFx').value = Number((store.meta.qtdUsdKrw || store.meta.liveUsdKrw || 1335.88).toFixed(2));
       document.getElementById('rngSkh').value = w.skhHbmMixBoostPct ?? 1.5;
       document.getElementById('rngDrag').value = w.samsungFoundryDragKrwT ?? -1.5;
       document.getElementById('rngOne').value = w.samsungOneOffKrwT ?? 0.0;
@@ -1213,7 +1220,7 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
       const oneOff = Number(document.getElementById('rngOne').value);
 
       document.getElementById('lblSeas').textContent = (seas>=0?'+':'') + seas.toFixed(1) + '%';
-      document.getElementById('lblFx').textContent = fx.toLocaleString('en-US');
+      document.getElementById('lblFx').textContent = fx.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
       document.getElementById('lblSkh').textContent = (skhBoost>=0?'+':'') + skhBoost.toFixed(1) + '%';
       document.getElementById('lblDrag').textContent = (drag>=0?'+':'') + drag.toFixed(1) + 'T';
       document.getElementById('lblOne').textContent = (oneOff>=0?'+':'') + oneOff.toFixed(1) + 'T';
@@ -1232,7 +1239,11 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
 
       const latest = m.latestMo;
       const srcCode = (latest.source.match(/#\\d+/) || ['#172476'])[0];
-      document.getElementById('navStamp').innerHTML = '<span class="stamp-dot"></span><span>MOTIR ' + srcCode + ' · ' + formatYmShort(latest.ym) + '</span>';
+      const activePrelim = m.monthBreakdown.map(r => r.prelim).find(p => p && p.semiUsdB);
+      const stampSuffix = activePrelim
+        ? ' · KCS ' + formatYmShort(activePrelim.ym).slice(0,3) + ' 1–' + activePrelim.window.replace('d','')
+        : ' · ' + formatYmShort(latest.ym);
+      document.getElementById('navStamp').innerHTML = '<span class="stamp-dot"></span><span>MOTIR ' + srcCode + stampSuffix + '</span>';
 
       // 4 Top Stat Cards
       document.getElementById('lblLatestMo').textContent = 'Latest monthly drop (' + formatYmShort(latest.ym) + ')';
@@ -1255,28 +1266,43 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
       document.getElementById('delFx').textContent = (m.fxDeltaPct>=0?'+':'') + m.fxDeltaPct.toFixed(1) + '% vs Q3 (' + m.lastH.avgUsdKrw.toFixed(1) + ')' + fxObsNote;
       document.getElementById('chartKrwMeta').textContent = 'KRW ' + m.selKrw.toFixed(1) + 'T equiv';
 
-      // Q4 Monthly Ledger
+      // Q4 Monthly Ledger (includes official KCS 10d/20d intra-month preliminary pulse when published)
       document.getElementById('qtrMonthLedger').innerHTML = m.monthBreakdown.map(row => {
         const isOff = row.status === 'official';
         const val = scenario==='conservative' ? row.conservative : scenario==='bull' ? row.bull : row.base;
-        return '<div class="ledger-row"><div class="ledger-left"><div style="font-weight:500;display:flex;align-items:center;gap:8px;">'
+        let html = '<div class="ledger-row"><div class="ledger-left"><div style="font-weight:500;display:flex;align-items:center;gap:8px;">'
           + (isOff ? '<span class="stamp-dot"></span>' : '<span style="width:6px;height:6px;border-radius:50%;border:1px solid var(--text-muted);display:inline-block;"></span>')
           + '<span>' + formatYmShort(row.ym) + '</span></div>'
-          + '<div class="mono" style="font-size:12px;color:var(--text-muted);">' + (isOff ? 'Official MOTIR' : 'Projected') + '</div></div>'
+          + '<div class="mono" style="font-size:12px;color:var(--text-muted);">' + (isOff ? 'Official MOTIR' : 'Projected full month') + '</div></div>'
           + '<div class="ledger-right"><div class="mono" style="font-weight:500;color:' + (isOff?'var(--text-primary)':'var(--text-secondary)') + ';">$' + val.toFixed(2) + 'B</div>'
           + '<div class="mono" style="font-size:12px;color:' + (row.yoyPct?'var(--positive)':'var(--text-muted)') + ';">' + (row.yoyPct ? '+' + row.yoyPct.toFixed(1) + '% YoY' : row.source.replace('Projected ','')) + '</div></div></div>';
+        if (!isOff && row.prelim && row.prelim.semiUsdB) {
+          const p = row.prelim;
+          const daysLabel = '1–' + String(p.window).replace('d','');
+          const kcsLink = p.url
+            ? '<a href="' + p.url + '" target="_blank" rel="noopener" style="color:var(--accent-ink);text-decoration:none;">KCS ' + formatYmShort(p.ym).slice(0,3) + ' ' + daysLabel + ' prelim</a>'
+            : 'KCS ' + formatYmShort(p.ym).slice(0,3) + ' ' + daysLabel + ' prelim';
+          const shareMeta = p.semiSharePct ? ' · ' + p.semiSharePct.toFixed(1) + '% export share' : '';
+          html += '<div class="ledger-row"><div class="ledger-left"><div style="font-weight:500;display:flex;align-items:center;gap:8px;">'
+            + '<span class="stamp-dot"></span>' + kcsLink + '</div>'
+            + '<div class="mono" style="font-size:12px;color:var(--text-muted);">Official KCS' + shareMeta + '</div></div>'
+            + '<div class="ledger-right"><div class="mono" style="font-weight:500;color:var(--text-primary);">$' + Number(p.semiUsdB).toFixed(2) + 'B</div>'
+            + '<div class="mono" style="font-size:12px;color:' + (p.semiYoyPct>=0?'var(--positive)':'var(--negative)') + ';">' + (p.semiYoyPct>=0?'+':'') + Number(p.semiYoyPct).toFixed(1) + '% YoY</div></div></div>';
+        }
+        return html;
       }).join('');
 
       // Contract Prices
       const cp = store.meta.latestContractPrices;
+      const cpSrc = cp && cp.source && cp.source.includes('ICT') ? 'MOTIR/MSIT ICT' : 'MOTIR';
       document.getElementById('contractLedger').innerHTML = cp ? (
         '<div class="ledger-row">'
-        + '<div class="ledger-left"><span>DDR5 16Gb fixed</span><span class="mono" style="font-size:12px;color:var(--text-muted);">' + formatYmShort(cp.ym) + ' MOTIR</span></div>'
-        + '<div class="ledger-right mono" style="font-weight:500;">$' + Number(cp.ddr5_16gb_usd).toFixed(1) + '</div>'
+        + '<div class="ledger-left"><span>DDR5 16Gb fixed</span><span class="mono" style="font-size:12px;color:var(--text-muted);">' + formatYmShort(cp.ym) + ' ' + cpSrc + '</span></div>'
+        + '<div class="ledger-right mono" style="font-weight:500;">$' + Number(cp.ddr5_16gb_usd).toFixed(2) + '</div>'
         + '</div>'
         + '<div class="ledger-row">'
-        + '<div class="ledger-left"><span>NAND 128Gb fixed</span><span class="mono" style="font-size:12px;color:var(--text-muted);">' + formatYmShort(cp.ym) + ' MOTIR</span></div>'
-        + '<div class="ledger-right mono" style="font-weight:500;">$' + Number(cp.nand_128gb_usd).toFixed(1) + '</div>'
+        + '<div class="ledger-left"><span>NAND 128Gb fixed</span><span class="mono" style="font-size:12px;color:var(--text-muted);">' + formatYmShort(cp.ym) + ' ' + cpSrc + '</span></div>'
+        + '<div class="ledger-right mono" style="font-weight:500;">$' + Number(cp.nand_128gb_usd).toFixed(2) + '</div>'
         + '</div>'
       ) : '';
 
@@ -1463,6 +1489,7 @@ export function renderExportsForecastPage(embeddedStoreJson, isLocalServer = fal
               meta: data.meta,
               historicalQuarters: data.historicalQuarters,
               monthlyExports: data.monthlyExports,
+              preliminaryDrops: data.preliminaryDrops || [],
               liveFeedLog: data.liveFeedLog,
               wedgeSettings: data.wedgesUsed
             };
@@ -1711,7 +1738,11 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
     function renderStaticBlocks() {
       const latest = M.latestMo;
       const srcCode = (latest.source.match(/#\\d+/) || ['#172476'])[0];
-      document.getElementById('navStamp').innerHTML = '<span class="stamp-dot"></span><span>MOTIR ' + srcCode + ' · ' + formatYmShort(latest.ym) + '</span>';
+      const activePrelim = M.monthBreakdown.map(r => r.prelim).find(p => p && p.semiUsdB);
+      const stampSuffix = activePrelim
+        ? ' · KCS ' + formatYmShort(activePrelim.ym).slice(0,3) + ' 1–' + activePrelim.window.replace('d','')
+        : ' · ' + formatYmShort(latest.ym);
+      document.getElementById('navStamp').innerHTML = '<span class="stamp-dot"></span><span>MOTIR ' + srcCode + stampSuffix + '</span>';
 
       document.getElementById('stSkhR2').textContent = M.skhRev.fxM.r2.toFixed(4);
       document.getElementById('stSkhMape').textContent = M.skhRev.fxM.mape.toFixed(1) + '% MAPE · ' + M.skhRev.fxM.loocvMape.toFixed(1) + '% LOOCV MAPE';
@@ -2018,7 +2049,7 @@ export function renderCorrelationPage(embeddedStoreJson, isLocalServer = false) 
         if (res.ok) {
           const data = await res.json();
           if (IS_LOCAL && data.historicalQuarters) {
-            store = { meta: data.meta, historicalQuarters: data.historicalQuarters, monthlyExports: data.monthlyExports, liveFeedLog: data.liveFeedLog, wedgeSettings: data.wedgesUsed };
+            store = { meta: data.meta, historicalQuarters: data.historicalQuarters, monthlyExports: data.monthlyExports, preliminaryDrops: data.preliminaryDrops || [], liveFeedLog: data.liveFeedLog, wedgeSettings: data.wedgesUsed };
           } else if (data.historicalQuarters) {
             store = data;
           }

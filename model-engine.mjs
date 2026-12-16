@@ -304,7 +304,13 @@ export function buildDashboardModelState(store, customOverrides = {}) {
   const qMonths = quarterMonths(targetQ);
   const monthlyMap = new Map(store.monthlyExports.map(m => [m.ym, m]));
   const prelimByYm = new Map();
-  for (const p of store.preliminaryDrops) prelimByYm.set(p.ym, p);
+  const winRank = w => parseInt(String(w || '0'), 10) || 0;
+  for (const p of store.preliminaryDrops || []) {
+    const prev = prelimByYm.get(p.ym);
+    if (!prev || winRank(p.window) >= winRank(prev.window)) {
+      prelimByYm.set(p.ym, p);
+    }
+  }
 
   let runningLastSemi = store.monthlyExports.length > 0
     ? store.monthlyExports[store.monthlyExports.length - 1].semiUsdB
@@ -359,6 +365,7 @@ export function buildDashboardModelState(store, customOverrides = {}) {
         semiUsdB: baseEst,
         seasonalityMomPct: seasonMom,
         prelimHeadline: prelim ? prelim.headline : null,
+        prelim: prelim || null,
         source: `Damped MoM Seasonality (${seasonMom >= 0 ? '+' : ''}${seasonMom}% Base | +${bullMom.toFixed(1)}% Hist. Dec Median)`,
         conservative: consEst,
         base: baseEst,
