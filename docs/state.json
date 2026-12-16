@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-16T12:09:48.341Z",
+  "generatedAtUtc": "2026-12-16T16:46:51.613Z",
   "meta": {
-    "lastSyncUtc": "2026-12-16T12:09:48.268Z",
+    "lastSyncUtc": "2026-12-16T16:46:51.529Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1325.28,
     "qtdUsdKrw": 1335.88,
@@ -1020,7 +1020,7 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 108,
+      "hoursAway": 103,
       "statusLabel": "In 5d"
     },
     {
@@ -1029,7 +1029,7 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 372,
+      "hoursAway": 367,
       "statusLabel": "In 16d"
     },
     {
@@ -1038,7 +1038,7 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 612,
+      "hoursAway": 607,
       "statusLabel": "In 26d"
     },
     {
@@ -1047,7 +1047,7 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Dec 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 710,
+      "hoursAway": 705,
       "statusLabel": "In 30d"
     },
     {
@@ -1056,7 +1056,7 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 852,
+      "hoursAway": 847,
       "statusLabel": "In 36d"
     }
   ],
