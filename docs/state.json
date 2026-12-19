@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-18T06:21:51.996Z",
+  "generatedAtUtc": "2026-12-19T05:59:21.318Z",
   "meta": {
-    "lastSyncUtc": "2026-12-18T06:21:51.908Z",
+    "lastSyncUtc": "2026-12-19T05:59:21.202Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1325.28,
     "qtdUsdKrw": 1335.88,
@@ -1020,8 +1020,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Dec 2026 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 66,
-      "statusLabel": "In 3d"
+      "hoursAway": 42,
+      "statusLabel": "In 2d"
     },
     {
       "dateIso": "2027-01-01",
@@ -1029,8 +1029,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 330,
-      "statusLabel": "In 14d"
+      "hoursAway": 306,
+      "statusLabel": "In 13d"
     },
     {
       "dateIso": "2027-01-11",
@@ -1038,8 +1038,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 570,
-      "statusLabel": "In 24d"
+      "hoursAway": 546,
+      "statusLabel": "In 23d"
     },
     {
       "dateIso": "2027-01-15",
@@ -1047,8 +1047,8 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Dec 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 668,
-      "statusLabel": "In 28d"
+      "hoursAway": 644,
+      "statusLabel": "In 27d"
     },
     {
       "dateIso": "2027-01-21",
@@ -1056,8 +1056,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 810,
-      "statusLabel": "In 34d"
+      "hoursAway": 786,
+      "statusLabel": "In 33d"
     }
   ],
   "historicalQuarters": [
@@ -1384,6 +1384,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "November Automobile Exports Fall 2.8%, Production Rises 2.3% (#2838)",
+      "pubDate": "2026-12-17",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2838/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "Korea Customs Service via korea.kr (KR)",
       "title": "2026년 11월 월간 수출입 현황 [확정치] (#156793762)",
       "pubDate": "2026-12-15",
@@ -1515,13 +1522,6 @@
       "pubDate": "2026-06-01",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171880/view",
       "type": "motir-kr-monthly"
-    },
-    {
-      "source": "MOTIR/MSIT Official e-Gov (KR)",
-      "title": "2026년 4월 정보통신산업(ICT) 수출입 동향 (#171830)",
-      "pubDate": "2026-05-14",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171830/view",
-      "type": "motir-kr-ict"
     }
   ]
 }

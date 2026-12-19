@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-18T06:21:51.908Z",
+    "lastSyncUtc": "2026-12-19T05:59:21.202Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1325.28,
     "qtdUsdKrw": 1335.88,
@@ -338,6 +338,13 @@
   ],
   "liveFeedLog": [
     {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "November Automobile Exports Fall 2.8%, Production Rises 2.3% (#2838)",
+      "pubDate": "2026-12-17",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2838/view",
+      "type": "motir-en-monthly"
+    },
+    {
       "source": "Korea Customs Service via korea.kr (KR)",
       "title": "2026년 11월 월간 수출입 현황 [확정치] (#156793762)",
       "pubDate": "2026-12-15",
@@ -469,13 +476,6 @@
       "pubDate": "2026-06-01",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171880/view",
       "type": "motir-kr-monthly"
-    },
-    {
-      "source": "MOTIR/MSIT Official e-Gov (KR)",
-      "title": "2026년 4월 정보통신산업(ICT) 수출입 동향 (#171830)",
-      "pubDate": "2026-05-14",
-      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171830/view",
-      "type": "motir-kr-ict"
     }
   ],
   "wedgeSettings": {
