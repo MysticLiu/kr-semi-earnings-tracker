@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-20T05:58:02.873Z",
+    "lastSyncUtc": "2026-12-21T06:59:58.286Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1325.28,
     "qtdUsdKrw": 1335.88,
@@ -340,7 +340,7 @@
     {
       "source": "MOTIR KR e-Gov",
       "title": "Check notice: This operation was aborted",
-      "pubDate": "2026-12-20",
+      "pubDate": "2026-12-21",
       "type": "warn"
     }
   ],
