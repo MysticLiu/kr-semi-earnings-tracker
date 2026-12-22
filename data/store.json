@@ -1,11 +1,11 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-21T14:27:40.972Z",
+    "lastSyncUtc": "2026-12-22T07:24:40.337Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1325.28,
-    "qtdUsdKrw": 1335.88,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-11, QTD N=49d)",
-    "fxUpdatedUtc": "2026-12-11",
+    "liveUsdKrw": 1341.06,
+    "qtdUsdKrw": 1336.38,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-18, QTD N=54d)",
+    "fxUpdatedUtc": "2026-12-18",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
@@ -415,13 +415,6 @@
       "type": "motir-en-monthly"
     },
     {
-      "source": "Korea Customs Service via korea.kr (KR)",
-      "title": "2026년 11월 1일 ~ 11월 20일 수출입 현황 [잠정치] (#156790280)",
-      "pubDate": "2026-11-23",
-      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790280",
-      "type": "kcs-20d"
-    },
-    {
       "source": "MOTIR/MSIT Official e-Gov (KR)",
       "title": "2026년 10월 정보통신산업(ICT) 수출입 동향 (#172408)",
       "pubDate": "2026-11-16",
@@ -490,6 +483,13 @@
       "pubDate": "2026-06-15",
       "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171923/view",
       "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 5월 수출입 동향 (#171880)",
+      "pubDate": "2026-06-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171880/view",
+      "type": "motir-kr-monthly"
     }
   ],
   "wedgeSettings": {
