@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-23T06:57:27.958Z",
+  "generatedAtUtc": "2026-12-24T07:11:07.373Z",
   "meta": {
-    "lastSyncUtc": "2026-12-23T06:57:26.641Z",
+    "lastSyncUtc": "2026-12-24T07:11:06.049Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1341.06,
     "qtdUsdKrw": 1336.38,
@@ -1020,8 +1020,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 209,
-      "statusLabel": "In 9d"
+      "hoursAway": 185,
+      "statusLabel": "In 8d"
     },
     {
       "dateIso": "2027-01-11",
@@ -1029,8 +1029,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 449,
-      "statusLabel": "In 19d"
+      "hoursAway": 425,
+      "statusLabel": "In 18d"
     },
     {
       "dateIso": "2027-01-15",
@@ -1038,8 +1038,8 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Dec 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 547,
-      "statusLabel": "In 23d"
+      "hoursAway": 523,
+      "statusLabel": "In 22d"
     },
     {
       "dateIso": "2027-01-21",
@@ -1047,8 +1047,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 689,
-      "statusLabel": "In 29d"
+      "hoursAway": 665,
+      "statusLabel": "In 28d"
     },
     {
       "dateIso": "2027-02-01",
@@ -1056,8 +1056,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Jan 2027 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 953,
-      "statusLabel": "In 40d"
+      "hoursAway": 929,
+      "statusLabel": "In 39d"
     }
   ],
   "historicalQuarters": [
@@ -1400,7 +1400,7 @@
     {
       "source": "MOTIR KR e-Gov",
       "title": "Check notice: This operation was aborted",
-      "pubDate": "2026-12-23",
+      "pubDate": "2026-12-24",
       "type": "warn"
     }
   ]
