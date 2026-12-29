@@ -1,11 +1,11 @@
 {
   "meta": {
-    "lastSyncUtc": "2026-12-28T07:51:50.784Z",
+    "lastSyncUtc": "2026-12-29T07:57:39.202Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1341.06,
-    "qtdUsdKrw": 1336.38,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-18, QTD N=54d)",
-    "fxUpdatedUtc": "2026-12-18",
+    "liveUsdKrw": 1333.06,
+    "qtdUsdKrw": 1336.35,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-24, QTD N=58d)",
+    "fxUpdatedUtc": "2026-12-24",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,

@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-28T07:51:50.832Z",
+  "generatedAtUtc": "2026-12-29T07:57:39.265Z",
   "meta": {
-    "lastSyncUtc": "2026-12-28T07:51:50.784Z",
+    "lastSyncUtc": "2026-12-29T07:57:39.202Z",
     "activeTargetQuarter": "2026Q4",
-    "liveUsdKrw": 1341.06,
-    "qtdUsdKrw": 1336.38,
-    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-18, QTD N=54d)",
-    "fxUpdatedUtc": "2026-12-18",
+    "liveUsdKrw": 1333.06,
+    "qtdUsdKrw": 1336.35,
+    "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-24, QTD N=58d)",
+    "fxUpdatedUtc": "2026-12-24",
     "latestContractPrices": {
       "ym": "2026-11",
       "ddr5_16gb_usd": 51,
@@ -14,7 +14,7 @@
       "source": "MOTIR/MSIT ICT e-Gov Release #172539 (2026-12-14)"
     },
     "autoSyncMinutes": 30,
-    "activePricingFx": 1336.38
+    "activePricingFx": 1336.35
   },
   "wedgesUsed": {
     "decSeasonalityMomPct": 6.5,
@@ -258,7 +258,7 @@
           },
           "fxKrw": {
             "point": 123.71,
-            "low90": 121.04,
+            "low90": 121.03,
             "high90": 126.39,
             "predSe": 1.51,
             "halfWidth": 2.68,
@@ -664,9 +664,9 @@
             "intercept": -4.2711
           },
           "fxKrw": {
-            "point": 180.96,
-            "low90": 171.39,
-            "high90": 190.53,
+            "point": 180.95,
+            "low90": 171.38,
+            "high90": 190.52,
             "predSe": 5.4,
             "halfWidth": 9.57,
             "n": 15,
@@ -1020,8 +1020,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 88,
-      "statusLabel": "In 4d"
+      "hoursAway": 64,
+      "statusLabel": "In 3d"
     },
     {
       "dateIso": "2027-01-11",
@@ -1029,8 +1029,8 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 328,
-      "statusLabel": "In 14d"
+      "hoursAway": 304,
+      "statusLabel": "In 13d"
     },
     {
       "dateIso": "2027-01-15",
@@ -1038,8 +1038,8 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Dec 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 426,
-      "statusLabel": "In 18d"
+      "hoursAway": 402,
+      "statusLabel": "In 17d"
     },
     {
       "dateIso": "2027-01-21",
@@ -1047,8 +1047,8 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 568,
-      "statusLabel": "In 24d"
+      "hoursAway": 544,
+      "statusLabel": "In 23d"
     },
     {
       "dateIso": "2027-02-01",
@@ -1056,8 +1056,8 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Jan 2027 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 832,
-      "statusLabel": "In 35d"
+      "hoursAway": 808,
+      "statusLabel": "In 34d"
     }
   ],
   "historicalQuarters": [
