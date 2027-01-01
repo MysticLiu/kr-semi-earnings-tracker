@@ -1,17 +1,17 @@
 {
-  "generatedAtUtc": "2027-01-01T07:57:42.155Z",
+  "generatedAtUtc": "2027-01-01T14:37:39.375Z",
   "meta": {
-    "lastSyncUtc": "2027-01-01T07:57:40.829Z",
+    "lastSyncUtc": "2027-01-01T14:37:38.969Z",
     "activeTargetQuarter": "2026Q4",
     "liveUsdKrw": 1333.06,
     "qtdUsdKrw": 1336.35,
     "fxSource": "Federal Reserve / Bank of Korea Official DEXKOUS (obs through 2026-12-24, QTD N=58d)",
     "fxUpdatedUtc": "2026-12-24",
     "latestContractPrices": {
-      "ym": "2026-11",
-      "ddr5_16gb_usd": 51,
-      "nand_128gb_usd": 28.17,
-      "source": "MOTIR/MSIT ICT e-Gov Release #172539 (2026-12-14)"
+      "ym": "2026-12",
+      "ddr5_16gb_usd": 46,
+      "nand_128gb_usd": null,
+      "source": "MOTIR Official e-Gov Release #172611 (2027-01-01)"
     },
     "autoSyncMinutes": 30,
     "activePricingFx": 1336.35
@@ -134,19 +134,19 @@
   "nowcast": {
     "targetQuarter": "2026Q4",
     "activeScenario": "base",
-    "lockedMonthsCount": 2,
-    "lockedUsdB": 119.42,
-    "completionPct": 67,
+    "lockedMonthsCount": 3,
+    "lockedUsdB": 193.87,
+    "completionPct": 100,
     "scenarios": {
-      "conservative": 182.4,
-      "base": 186.49,
-      "bull": 192.41
+      "conservative": 193.87,
+      "base": 193.87,
+      "bull": 193.87
     },
-    "selectedExportUsdB": 186.49,
-    "selectedExportKrwT": 249.22,
+    "selectedExportUsdB": 193.87,
+    "selectedExportKrwT": 259.08,
     "prevQuarterExportUsdB": 147.96,
-    "qoqExportGrowthPct": 26,
-    "yoyExportGrowthPct": 247.2,
+    "qoqExportGrowthPct": 31,
+    "yoyExportGrowthPct": 261,
     "monthBreakdown": [
       {
         "ym": "2026-10",
@@ -172,28 +172,14 @@
       },
       {
         "ym": "2026-12",
-        "status": "prelim-20d",
-        "semiUsdB": 67.07,
-        "seasonalityMomPct": 6.5,
-        "prelimHeadline": "KCS #156794646 (2026-12 Days 1–20): Semi $39.28B (+237.3% YoY, 49.8% share)",
-        "prelim": {
-          "period": "2026-12 (1–20 Days Official KCS)",
-          "ym": "2026-12",
-          "window": "20d",
-          "semiUsdB": 39.28,
-          "semiYoyPct": 237.3,
-          "semiSharePct": 49.8,
-          "totalUsdB": 78.9,
-          "workDaysCurr": 15.5,
-          "workDaysPrev": 16.5,
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794646",
-          "headline": "KCS #156794646 (2026-12 Days 1–20): Semi $39.28B (+237.3% YoY, 49.8% share)",
-          "pubDate": "2026-12-21"
-        },
-        "source": "Damped MoM Seasonality (+6.5% Base | +15.9% Hist. Dec Median)",
-        "conservative": 62.98,
-        "base": 67.07,
-        "bull": 72.99
+        "status": "official",
+        "semiUsdB": 74.45,
+        "totalUsdB": 141.3,
+        "yoyPct": 258.5,
+        "source": "MOTIR Official e-Gov Release #172611 (2027-01-01)",
+        "conservative": 74.45,
+        "base": 74.45,
+        "bull": 74.45
       }
     ]
   },
@@ -203,22 +189,22 @@
       "grade": "A (Pure-Play Memory Benchmark)",
       "revenue": {
         "composite": {
-          "point": 132.1,
-          "halfBand": 6.59,
-          "low90": 125.51,
-          "high90": 138.69,
-          "qoqPct": 26.3,
-          "yoyPct": 302.4,
+          "point": 137.72,
+          "halfBand": 6.85,
+          "low90": 130.87,
+          "high90": 144.57,
+          "qoqPct": 31.6,
+          "yoyPct": 319.5,
           "prevActual": 104.62,
           "yoyActual": 32.83
         },
         "models": {
           "olsUsd": {
-            "point": 136.03,
-            "low90": 132.95,
-            "high90": 139.11,
-            "predSe": 1.74,
-            "halfWidth": 3.08,
+            "point": 141.84,
+            "low90": 138.67,
+            "high90": 145,
+            "predSe": 1.79,
+            "halfWidth": 3.16,
             "n": 15,
             "r": 0.9992,
             "r2": 0.9983,
@@ -257,11 +243,11 @@
             "intercept": -11.6158
           },
           "fxKrw": {
-            "point": 123.71,
-            "low90": 121.03,
-            "high90": 126.39,
-            "predSe": 1.51,
-            "halfWidth": 2.68,
+            "point": 128.96,
+            "low90": 126.22,
+            "high90": 131.7,
+            "predSe": 1.55,
+            "halfWidth": 2.74,
             "n": 15,
             "r": 0.9993,
             "r2": 0.9986,
@@ -300,11 +286,11 @@
             "intercept": -8.915
           },
           "ardl01": {
-            "point": 136.13,
-            "low90": 132.14,
-            "high90": 140.12,
-            "predSe": 2.22,
-            "halfWidth": 3.99,
+            "point": 141.88,
+            "low90": 138.13,
+            "high90": 145.63,
+            "predSe": 2.09,
+            "halfWidth": 3.75,
             "r": 0.9991,
             "r2": 0.9983,
             "adjR2": 0.9979,
@@ -403,23 +389,23 @@
       },
       "operatingProfit": {
         "composite": {
-          "point": 107.97,
-          "halfBand": 6.46,
-          "low90": 101.51,
-          "high90": 114.43,
-          "qoqPct": 29.6,
-          "yoyPct": 463.2,
+          "point": 112.92,
+          "halfBand": 6.63,
+          "low90": 106.29,
+          "high90": 119.55,
+          "qoqPct": 35.5,
+          "yoyPct": 489,
           "prevActual": 83.33,
           "yoyActual": 19.17,
-          "costStructureOp": 107.87
+          "costStructureOp": 112.85
         },
         "models": {
           "olsUsd": {
-            "point": 110.63,
-            "low90": 107.1,
-            "high90": 114.16,
-            "predSe": 1.99,
-            "halfWidth": 3.53,
+            "point": 115.74,
+            "low90": 112.12,
+            "high90": 119.37,
+            "predSe": 2.05,
+            "halfWidth": 3.63,
             "n": 15,
             "r": 0.9986,
             "r2": 0.9972,
@@ -458,11 +444,11 @@
             "intercept": -17.907
           },
           "fxKrw": {
-            "point": 99.78,
-            "low90": 96.49,
-            "high90": 103.07,
-            "predSe": 1.86,
-            "halfWidth": 3.29,
+            "point": 104.4,
+            "low90": 101.03,
+            "high90": 107.77,
+            "predSe": 1.9,
+            "halfWidth": 3.37,
             "n": 15,
             "r": 0.9986,
             "r2": 0.9973,
@@ -501,11 +487,11 @@
             "intercept": -15.7318
           },
           "ardl01": {
-            "point": 111.78,
-            "low90": 107.38,
-            "high90": 116.17,
-            "predSe": 2.44,
-            "halfWidth": 4.39,
+            "point": 116.56,
+            "low90": 112.43,
+            "high90": 120.68,
+            "predSe": 2.3,
+            "halfWidth": 4.13,
             "r": 0.9987,
             "r2": 0.9973,
             "adjR2": 0.9968,
@@ -602,7 +588,7 @@
           2.06
         ]
       },
-      "impliedOpmPct": 81.7,
+      "impliedOpmPct": 82,
       "prevOpmPct": 79.7
     },
     "samsungDs": {
@@ -610,22 +596,22 @@
       "grade": "B+ (Memory + Foundry/System LSI)",
       "revenue": {
         "composite": {
-          "point": 190.09,
-          "halfBand": 14.66,
-          "low90": 175.43,
-          "high90": 204.75,
-          "qoqPct": 29.2,
-          "yoyPct": 332,
+          "point": 198.6,
+          "halfBand": 15.22,
+          "low90": 183.38,
+          "high90": 213.82,
+          "qoqPct": 35,
+          "yoyPct": 351.4,
           "prevActual": 147.1,
           "yoyActual": 44
         },
         "models": {
           "olsUsd": {
-            "point": 198.32,
-            "low90": 185.48,
-            "high90": 211.15,
-            "predSe": 7.25,
-            "halfWidth": 12.83,
+            "point": 206.66,
+            "low90": 193.49,
+            "high90": 219.84,
+            "predSe": 7.44,
+            "halfWidth": 13.18,
             "n": 15,
             "r": 0.9931,
             "r2": 0.9862,
@@ -664,11 +650,11 @@
             "intercept": -4.2711
           },
           "fxKrw": {
-            "point": 180.95,
-            "low90": 171.38,
-            "high90": 190.52,
-            "predSe": 5.4,
-            "halfWidth": 9.57,
+            "point": 188.52,
+            "low90": 178.72,
+            "high90": 198.31,
+            "predSe": 5.53,
+            "halfWidth": 9.8,
             "n": 15,
             "r": 0.9957,
             "r2": 0.9914,
@@ -707,11 +693,11 @@
             "intercept": -1.2025
           },
           "ardl01": {
-            "point": 189.76,
-            "low90": 176.32,
-            "high90": 203.2,
-            "predSe": 7.49,
-            "halfWidth": 13.44,
+            "point": 201.3,
+            "low90": 188.67,
+            "high90": 213.94,
+            "predSe": 7.04,
+            "halfWidth": 12.64,
             "r": 0.9953,
             "r2": 0.9907,
             "adjR2": 0.989,
@@ -810,23 +796,23 @@
       },
       "operatingProfit": {
         "composite": {
-          "point": 141.38,
-          "halfBand": 16.11,
-          "low90": 125.27,
-          "high90": 157.49,
-          "qoqPct": 32.8,
-          "yoyPct": 762.1,
+          "point": 148.74,
+          "halfBand": 16.59,
+          "low90": 132.15,
+          "high90": 165.33,
+          "qoqPct": 39.7,
+          "yoyPct": 807,
           "prevActual": 106.5,
           "yoyActual": 16.4,
-          "costStructureOp": 141.76
+          "costStructureOp": 149.06
         },
         "models": {
           "olsUsd": {
-            "point": 149.82,
-            "low90": 134.92,
-            "high90": 164.72,
-            "predSe": 8.41,
-            "halfWidth": 14.9,
+            "point": 156.95,
+            "low90": 141.65,
+            "high90": 172.25,
+            "predSe": 8.64,
+            "halfWidth": 15.3,
             "n": 15,
             "r": 0.9873,
             "r2": 0.9748,
@@ -865,11 +851,11 @@
             "intercept": -17.2508
           },
           "fxKrw": {
-            "point": 134.98,
-            "low90": 122.31,
-            "high90": 147.65,
-            "predSe": 7.15,
-            "halfWidth": 12.67,
+            "point": 141.44,
+            "low90": 128.47,
+            "high90": 154.41,
+            "predSe": 7.32,
+            "halfWidth": 12.97,
             "n": 15,
             "r": 0.9898,
             "r2": 0.9796,
@@ -908,11 +894,11 @@
             "intercept": -15.2775
           },
           "ardl01": {
-            "point": 140.63,
-            "low90": 125.42,
-            "high90": 155.84,
-            "predSe": 8.47,
-            "halfWidth": 15.21,
+            "point": 151.38,
+            "low90": 137.08,
+            "high90": 165.68,
+            "predSe": 7.96,
+            "halfWidth": 14.3,
             "r": 0.992,
             "r2": 0.984,
             "adjR2": 0.9811,
@@ -1009,7 +995,7 @@
           -2.6
         ]
       },
-      "impliedOpmPct": 74.4,
+      "impliedOpmPct": 74.9,
       "prevOpmPct": 72.4
     }
   },
@@ -1020,7 +1006,7 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Dec 2026 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": -8,
+      "hoursAway": -15,
       "statusLabel": "DROPPED TODAY / LIVE"
     },
     {
@@ -1029,7 +1015,7 @@
       "kind": "1–10 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–10",
       "impact": "MEDIUM — Early Intra-Month Pulse",
-      "hoursAway": 232,
+      "hoursAway": 225,
       "statusLabel": "In 10d"
     },
     {
@@ -1038,7 +1024,7 @@
       "kind": "Official ICT Breakdown (DRAM/NAND/MCP)",
       "covers": "Dec 2026 Memory Sub-Segments",
       "impact": "HIGH — Confirms DRAM vs NAND ASP Leverage",
-      "hoursAway": 330,
+      "hoursAway": 323,
       "statusLabel": "In 14d"
     },
     {
@@ -1047,7 +1033,7 @@
       "kind": "1–20 Day Preliminary Customs",
       "covers": "Jan 2027 Days 1–20",
       "impact": "VERY HIGH — Previews 2/3 of Monthly Print",
-      "hoursAway": 472,
+      "hoursAway": 465,
       "statusLabel": "In 20d"
     },
     {
@@ -1056,7 +1042,7 @@
       "kind": "Official Monthly Export & Semi Drop",
       "covers": "Jan 2027 Full Month",
       "impact": "HIGH — Locks 1/3 of Quarterly Predictor",
-      "hoursAway": 736,
+      "hoursAway": 729,
       "statusLabel": "In 31d"
     }
   ],
@@ -1326,9 +1312,26 @@
       "yoyPct": 264.9,
       "status": "official",
       "source": "MOTIR Official e-Gov Release #172476 (2026-12-01)"
+    },
+    {
+      "ym": "2026-12",
+      "quarter": "2026Q4",
+      "semiUsdB": 74.45,
+      "totalUsdB": 141.3,
+      "yoyPct": 258.5,
+      "status": "official",
+      "source": "MOTIR Official e-Gov Release #172611 (2027-01-01)"
     }
   ],
   "preliminaryDrops": [
+    {
+      "period": "2026-12 (1–25 Days Official Customs)",
+      "ym": "2026-12",
+      "window": "25d",
+      "semiYoyPct": 305,
+      "headline": "MOTIR #172611 (2026-12 Days 1–25 Customs): China Semi $17.90B (+305% YoY), US Semi $11.10B (+550% YoY)",
+      "pubDate": "2027-01-01"
+    },
     {
       "period": "2026-12 (1–20 Days Official KCS)",
       "ym": "2026-12",
@@ -1398,10 +1401,144 @@
   ],
   "liveFeedLog": [
     {
-      "source": "MOTIR KR e-Gov",
-      "title": "Check notice: This operation was aborted",
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 12월 및 연간 수출입 동향 (#172611)",
       "pubDate": "2027-01-01",
-      "type": "warn"
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172611/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "Korea Customs Service via korea.kr (KR)",
+      "title": "2026년 12월 1일 ~ 12월 20일 수출입 현황 [잠정치] (#156794646)",
+      "pubDate": "2026-12-21",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794646",
+      "type": "kcs-20d"
+    },
+    {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "November Automobile Exports Fall 2.8%, Production Rises 2.3% (#2838)",
+      "pubDate": "2026-12-17",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2838/view",
+      "type": "motir-en-monthly"
+    },
+    {
+      "source": "Korea Customs Service via korea.kr (KR)",
+      "title": "2026년 11월 월간 수출입 현황 [확정치] (#156793762)",
+      "pubDate": "2026-12-15",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793762",
+      "type": "kcs-final-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 11월 정보통신산업(ICT) 수출입 동향 (#172539)",
+      "pubDate": "2026-12-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172539/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "Korea’s ICT Exports and Trade Surplus Reach Record Highs (#2835)",
+      "pubDate": "2026-12-14",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2835/view",
+      "type": "motir-en-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "With Exports at $1 Trillion, Korea Sets Out Trade Vision for Shared Growth (#2827)",
+      "pubDate": "2026-12-04",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2827/view",
+      "type": "motir-en-monthly"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 11월 수출입 동향 (#172476)",
+      "pubDate": "2026-12-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "MOTIR Official e-Gov (EN)",
+      "title": "Korea’s Exports Soar 100.2% to Record High in November (#2816)",
+      "pubDate": "2026-12-01",
+      "url": "https://english.motir.go.kr/eng/article/EATCLdfa319ada/2816/view",
+      "type": "motir-en-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 10월 정보통신산업(ICT) 수출입 동향 (#172408)",
+      "pubDate": "2026-11-16",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172408/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 10월 수출입 동향 (#172360)",
+      "pubDate": "2026-11-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172360/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 9월 정보통신산업(ICT) 수출입 동향 (#172289)",
+      "pubDate": "2026-10-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172289/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 9월 수출입 동향 (#172254)",
+      "pubDate": "2026-10-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172254/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 8월 정보통신산업(ICT) 수출입 동향 (#172196)",
+      "pubDate": "2026-09-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172196/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 7월 정보통신산업(ICT) 수출입 동향 (#172107)",
+      "pubDate": "2026-08-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172107/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 7월 수출입 동향 (#172077)",
+      "pubDate": "2026-08-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172077/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 상반기 및 6월 정보통신산업(ICT) 수출입 동향 (#172023)",
+      "pubDate": "2026-07-14",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172023/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 6월 및 상반기 수출입 동향 (#171986)",
+      "pubDate": "2026-07-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171986/view",
+      "type": "motir-kr-monthly"
+    },
+    {
+      "source": "MOTIR/MSIT Official e-Gov (KR)",
+      "title": "2026년 5월 정보통신산업(ICT) 수출입 동향 (#171923)",
+      "pubDate": "2026-06-15",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171923/view",
+      "type": "motir-kr-ict"
+    },
+    {
+      "source": "MOTIR Official e-Gov (KR)",
+      "title": "2026년 5월 수출입 동향 (#171880)",
+      "pubDate": "2026-06-01",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171880/view",
+      "type": "motir-kr-monthly"
     }
   ]
 }
